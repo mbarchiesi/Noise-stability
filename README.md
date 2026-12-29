@@ -124,10 +124,6 @@ it: it is visible in the type of `MainGoal`. The workflow in
 for `sorry` and other escape hatches, builds the package, runs `Checks.lean`
 and checks the axioms of `main_goal`.
 
-The report was written for an archive of the sources named
-`NoiseStability.zip`. The folder `lean/` has the content of that archive, and
-the build instructions of the report apply to it.
-
 ## Toolchain
 
 Lean `v4.37.0-rc1` and Mathlib `v4.37.0-rc1` (commit `31ce06e`), pinned in
