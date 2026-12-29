@@ -1,0 +1,1529 @@
+\documentclass[a4paper,11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage[body={16cm,23cm},centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\hypersetup{pdftitle={Gaussian noise stability under double-arc rearrangement},
+            pdfsubject={Version 4.5},
+            pdfauthor={Marco Barchiesi}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ga}{\gamma_n}
+\newcommand{\norm}[1]{\lVert #1\rVert_{L^2(\ga)}}
+\newcommand{\B}{\mathcal B}
+\newcommand{\NS}{\mathcal N}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\Acal}{\mathcal A}
+\newcommand{\sd}{\mathbin{\triangle}}
+
+\title[Noise stability and double-arc rearrangement]
+{Gaussian noise stability under double-arc rearrangement}
+\author[M. Barchiesi]{Marco Barchiesi}
+\address{
+Dipartimento di Matematica, Informatica e Geoscienze, Università degli Studi di Trieste,
+Via Weiss 2, 34128 Trieste, Italy.}
+\email{barchies@gmail.com}
+\date{December 29, 2026.}
+\subjclass[2020]{Primary 60E15; Secondary 26D15, 49Q20}
+\keywords{Gaussian noise stability, Ornstein--Uhlenbeck semigroup,
+rearrangement inequalities, symmetric sets, Gaussian perimeter,
+quantitative stability}
+
+\begin{document}
+% Initialize microtype for the small OT1 font before its first use in math.
+{\Small\fontencoding{OT1}\selectfont}
+
+\begin{abstract}
+We consider the circular slices of a set parallel to a fixed plane.
+The double-arc rearrangement replaces each slice by two opposite arcs
+of equal length, preserving the total length and choosing a common axis. We prove that
+this rearrangement does not decrease Gaussian noise stability if almost every slice is 
+antipodally symmetric. If the correlation $\rho$ satisfies $0<|\rho|<1$,
+equality holds precisely when the set is a rotation of its rearrangement in the chosen
+plane. We also prove a bilinear inequality for nonnegative functions
+with the same symmetry and extend the localized Gaussian perimeter
+inequality previously known for unconditional sets.
+In the plane, for centrally symmetric sets, we prove a quantitative
+version of the inequality, with the optimal power of the distance to the
+nearest rotation of the rearranged set. This power is four if  $0<|\rho|\leq1/\sqrt2$, 
+and $2/(1-\rho^2)$ for larger correlations.
+\end{abstract}
+\maketitle
+
+\begingroup
+\normalfont\Small
+\leftskip=3pc \rightskip=3pc
+\vspace{-\baselineskip}
+\noindent\hspace*{0pt}\mbox{\scshape AI statement.}\hspace{\labelsep}The proofs in the original manuscript were
+developed by ChatGPT~6 Astra (OpenAI) in October~2026, without substantial
+human contribution. I subsequently rewrote the exposition with the
+assistance of Fable~5.2 (Anthropic). \par
+\vspace{\baselineskip}
+\noindent\hspace*{0pt}\mbox{\scshape Author's note.}\hspace{\labelsep}This work grew out of my curiosity as to
+whether the double-arc rearrangement we adapted in~\cite{BCJ} for the
+Gaussian isoperimetric problem could also be used to study Gaussian noise
+stability. This paper will not be submitted to any journal for publication. Nevertheless, I believe
+that the results are of sufficient interest to be shared with the
+mathematical community.\par
+\endgroup
+
+\section{Introduction}\label{sec:intro}
+
+Let $X$ and $Z$ be two jointly Gaussian vectors in $\R^n$, both with
+standard Gaussian law $\gamma_n$ and with cross-covariance $\rho I_n$,
+where $-1<\rho<1$ and $I_n$ denotes the $n\times n$ identity matrix.
+The \emph{noise stability} of a set $E\subset\R^n$ is given by
+\[
+ F_\rho(E):=\mathbb P(X\in E,\ Z\in E).
+\]
+By a theorem of Borell~\cite{Bo85}, if $0<\rho<1$, among all sets of given
+Gaussian measure the half-spaces maximize the noise stability. What are
+the maximizers if we require in addition that $E=-E$? This question,
+raised in \cite{CR11,FHH14}, is open in general.
+
+In the plane we reduce this problem to the choice of a function of
+one variable. Given a centrally symmetric set $E$, on each circle
+centered at the origin we replace the section of $E$ by two opposite
+arcs of equal length, preserving the total length of the section.
+We center all the arcs on the same line. We prove that for $0<|\rho|<1$
+the noise stability strictly increases unless $E$ already has this form
+up to a rotation. We also prove a quantitative version of this result
+with the optimal power of the asymmetry.
+
+Let us explain the choice of circles. Ehrhard symmetrization replaces
+the sections of a set along parallel lines by half-lines and in general
+destroys central symmetry. One could try to
+replace each section by a symmetric one of least perimeter. On a line,
+however, the choice between an interval and the complement of an interval
+depends on the Gaussian measure of the section. A similar difficulty
+occurs on two-dimensional spheres \cite{BCJ}. On a circle, for every
+prescribed length, the union of two opposite arcs of equal length minimizes
+the perimeter among antipodally symmetric sets. In \cite{BCJ},
+F.~Cagnetti, V.~Julin and the author used this observation to adapt
+Bonnesen's double-arc rearrangement~\cite{Bon29} to the Gaussian
+isoperimetric problem for unconditional sets.
+
+\subsection*{The rearrangement inequality}
+Let $n\geq2$ and write $X=(x,y)\in\R^2\times\R^{n-2}$. We say that a
+function $f$ is \emph{half-turn symmetric} if
+\begin{equation}\label{eq:symmetry}
+ f(-x,y)=f(x,y)\qquad\text{for $\gamma_n$-almost every $(x,y)$},
+\end{equation}
+and we use the same terminology for a set if its characteristic function
+has this property. In the plane this is just central symmetry. In every
+dimension \eqref{eq:symmetry} holds, in particular, for unconditional
+functions, i.e., functions invariant under all coordinate reflections.
+
+For $u=(r,y)$, $r>0$, we denote by $A_u$ the circular slice of a set $E$ at $u$
+and by $m_u$ the proportion of the circle occupied by $E$. More precisely,
+\begin{equation}\label{eq:slices}
+ A_u:=\{\alpha\in\T:(r\omega_\alpha,y)\in E\},
+ \qquad m_u:=\sigma(A_u),
+\end{equation}
+where $\omega_\alpha=(\cos\alpha,\sin\alpha)$ and $\T=\R/2\pi\mathbb Z$
+is endowed with the normalized measure $\mathrm d\sigma(\alpha)=\dd\alpha/(2\pi)$.
+Thus \eqref{eq:symmetry} for $\one_E$ means that almost every $A_u$ is
+antipodally symmetric. The slice of $E^\star$ at $u$ consists of the two
+arcs centered at $0$ and $\pi$, each of length $\pi m_u$ in the angular
+variable. For $f\geq0$ we rearrange the superlevel sets, i.e.,
+$\{f^\star>\lambda\}=\{f>\lambda\}^\star$ for $\lambda\geq0$
+(see Section~\ref{sec:rearrangement}).
+
+For $f,g\in L^2(\gamma_n)$ let
+\[
+ \B_\rho(f,g):=\mathbb E[f(X)g(Z)].
+\]
+Our first result reads as follows.
+
+\begin{theorem}[Bilinear noise-stability inequality]\label{thm:main}
+Let $f,g\in L^2(\gamma_n)$ be nonnegative and half-turn symmetric. Then, for
+every $0<|\rho|<1$,
+\begin{equation}\label{eq:bilinear}
+ \B_\rho(f,g)\leq\B_\rho(f^\star,g^\star).
+\end{equation}
+In particular, for all half-turn symmetric sets $E,H\subset\R^n$ we have
+\begin{equation}\label{eq:sets-bilinear}
+ \B_\rho(\one_E,\one_H)\leq\B_\rho(\one_{E^\star},\one_{H^\star})
+\end{equation}
+and
+\begin{equation}\label{eq:noise}
+ F_\rho(E)\leq F_\rho(E^\star).
+\end{equation}
+\end{theorem}
+
+Here and in the sequel all sets and functions are measurable and are
+identified up to null sets. We make no assumption on the perimeter of $E$.
+For $\rho=0$ equality always holds by independence and equimeasurability.
+For $\rho\ne0$ we have the following characterization.
+
+\begin{theorem}[Common-axis rigidity]\label{thm:rigidity}
+Let $E\subset\R^n$ be half-turn symmetric, and let $0<|\rho|<1$. Then
+\begin{equation}\label{eq:rigidity}
+ F_\rho(E)=F_\rho(E^\star)
+ \quad\Longleftrightarrow\quad
+ E=R_\theta E^\star\ \text{modulo null sets}
+ \quad\text{for some }\theta\in\R,
+\end{equation}
+where $R_\theta$ is the rotation through the angle $\theta$ in the $x$-plane.
+\end{theorem}
+
+In particular, the axis of the double arcs is the same for almost all
+the nontrivial slices, i.e., those for which $0<m_u<1$. This holds even
+when the set of the corresponding base points $u$ is disconnected. For
+the Gaussian perimeter one can in some cases rotate independently the
+parts of the set corresponding to different connected components
+\cite{BCJ}.
+
+Let us point out that for a centrally symmetric set $E$ we have
+\begin{equation}\label{eq:sign}
+ F_{-\rho}(E)=F_\rho(E),
+\end{equation}
+as is seen by replacing $Z$ by $-Z$. In dimension $n\geq3$ central
+symmetry only relates the slice at $(r,y)$ to that at $(r,-y)$.
+It need not imply \eqref{eq:symmetry}. In fact, for
+$c>0$ the centrally symmetric set
+\[
+ E_c=\{y>c,\ x_1>0\}\cup\{y<-c,\ x_1<0\}\subset\R^3
+\]
+satisfies the strict reverse of \eqref{eq:noise} for every $0<|\rho|<1$
+(see Proposition~\ref{prop:central}).
+
+\subsection*{Maximizers}
+We return to the problem of maximizing noise stability among centrally
+symmetric sets of given Gaussian measure.
+The rearrangement preserves the Gaussian measure and the unconditionality
+of a set. In the plane $E^\star$ is unconditional for every $E$. Hence, once
+the existence of an unconditional maximizer has been proved,
+Theorems~\ref{thm:main} and~\ref{thm:rigidity} give the following result.
+
+\begin{theorem}[Centrally symmetric maximizers in the plane]
+\label{thm:planar-maximizers}
+Let $0<|\rho|<1$ and $M\in(0,1)$. Among the centrally symmetric sets
+$E\subset\R^2$ with $\gamma_2(E)=M$ the maximum of $F_\rho$ is attained, and it
+coincides with the maximum among the unconditional sets of the same measure.
+Every maximizer is a rotation of its double-arc rearrangement. In particular,
+it is symmetric with respect to two perpendicular lines through the origin.
+\end{theorem}
+
+Thus the remaining maximization problem in the plane is to determine the proportions
+$r\mapsto m_r$ of the maximizing slices. We prove Theorem~\ref{thm:planar-maximizers}
+in Section~\ref{sec:planarmax}.
+
+\subsection*{A quantitative estimate}
+In view of Theorem~\ref{thm:rigidity} it is natural to introduce the
+deficit and the asymmetry of $E$ relative to $E^\star$,
+\begin{equation}\label{eq:asymmetry}
+ \Delta_\rho(E):=F_\rho(E^\star)-F_\rho(E),\qquad
+ \Acal(E):=\inf_{\theta\in\R}\gamma_n(E\sd R_\theta E^\star).
+\end{equation}
+One may ask whether the deficit controls the square of the asymmetry.
+Even in the plane, and for unconditional sets of given measure, this is
+false. In fact, the best possible power depends on the correlation.
+
+\begin{theorem}[Global stability in the plane]\label{thm:planar-threshold}
+Let $0<|\rho|<1$, and let $p_\rho:=\max\{4,\,2/(1-\rho^2)\}$.
+\begin{itemize}
+\item[(i)] There is a constant $C_\rho>0$ such that
+\begin{equation}\label{eq:planar-quartic}
+ \Delta_\rho(E)\geq C_\rho\,\Acal(E)^{p_\rho}
+ \qquad\text{for every centrally symmetric set }E\subset\R^2.
+\end{equation}
+\item[(ii)] The power $p_\rho$ cannot be lowered, not even for sets of
+prescribed Gaussian measure $M\in(0,1)$. A power smaller than four is
+not possible even for unconditional sets of prescribed measure.
+\end{itemize}
+In particular, for centrally symmetric sets the deficit controls the fourth
+power of the asymmetry if and only if $|\rho|\leq1/\sqrt2$.
+\end{theorem}
+
+Notice that the constant in \eqref{eq:planar-quartic} is independent of
+the measure of $E$. For $0<|\rho|\leq1/\sqrt2$ we give an explicit value
+in \eqref{eq:quartic-constant}. For $|\rho|>1/\sqrt2$ and $\Acal(E)>0$ we obtain
+the additional factor $\log^2(e/\Acal(E))$ on the right-hand side of
+\eqref{eq:planar-quartic} (see Proposition~\ref{prop:beyond}). In this
+latter case the sets showing that $p_\rho$ is optimal are not
+unconditional, and we do not discuss here the optimal power for
+unconditional sets.
+
+\subsection*{Idea of the proofs}
+Consider two slices at $u=(r,y)$ and $v=(s,z)$. The joint density of
+$X$ and $Z$ depends on the angles $\alpha$ and $\beta$ only through
+\[
+ e^{\kappa\cos(\alpha-\beta)},\qquad
+ \kappa=\frac{\rho rs}{1-\rho^2}.
+\]
+By the symmetry of the first slice we may replace this factor by its
+average at $\alpha$ and $\alpha+\pi$, namely
+$\cosh(\kappa\cos(\alpha-\beta))$. Now the two slices and the kernel
+can be regarded as defined on the projective line. Doubling the angles
+we are back on a circle, where the kernel is a nondecreasing function
+of $\cos(2\alpha-2\beta)$ and the double-arc rearrangement amounts to
+the usual symmetric decreasing rearrangement (see Figure~\ref{fig:idea}).
+Hence Theorem~\ref{thm:main} follows from the classical rearrangement
+inequality on the circle \cite{BT,FL76}.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{arcblue}{RGB}{24,60,172}
+\definecolor{arcgreen}{RGB}{0,145,78}
+% \Arc[color]{center}{radius}{from}{to}
+\newcommand{\Arc}[5][black!85]{\draw[line width=2.4pt,draw=#1]
+   ([shift={(#4:#3)}]#2) arc (#4:#5:#3);}
+\newcommand{\Axes}[2]{\draw[gray,thin] ([shift={(-#2,0)}]#1) -- ([shift={(#2,0)}]#1)
+   ([shift={(0,-#2)}]#1) -- ([shift={(0,#2)}]#1);}
+\begin{tikzpicture}[>=stealth,font=\small]
+\foreach \n/\x in {1/0,2/4.1,3/8.2,4/12.3} {\coordinate (c\n) at (\x,0);
+  \Axes{c\n}{1.3}\draw[gray] (c\n) circle (1);}
+\foreach \s/\e/\arcColor in {10/40/arcblue,75/105/arcgreen} {
+  \Arc[\arcColor]{c1}{1}{\s}{\e}
+  \Arc[\arcColor]{c1}{1}{\s+180}{\e+180}
+  \Arc[\arcColor]{c2}{1}{2*\s}{2*\e}}
+\Arc{c3}{1}{-60}{60}
+\Arc{c4}{1}{-30}{30}\Arc{c4}{1}{150}{210}
+\draw[->] (1.5,0.35) -- node[above] {$D$} (2.6,0.35);
+\draw[->] (5.6,0.35) -- node[above] {$\#$} (6.7,0.35);
+\draw[->] (9.7,0.35) -- node[above] {$D^{-1}$} (10.8,0.35);
+\node at (0,-1.6) {$A$}; \node at (4.1,-1.6) {$D(A)$};
+\node at (8.2,-1.6) {$D(A)^{\#}$}; \node at (12.3,-1.6) {$A^\star$};
+\end{tikzpicture}
+\caption{The doubling map $D(\alpha)=2\alpha\bmod 2\pi$ sends each
+pair of opposite arcs in the slice $A$ onto a single arc of the same
+color in $D(A)$. The symmetric decreasing rearrangement $\#$ replaces
+$D(A)$ by the arc $D(A)^\#$ of the same length centered at zero.
+Its preimage under $D$ is the double arc $A^\star=D^{-1}(D(A)^\#)$.}
+\label{fig:idea}
+\end{figure}
+
+For the equality case we prefer to estimate directly the deficit.
+The key observation is that we may apply the same rearrangement inequality
+to the remainder after subtracting the first two terms of the power
+series of the hyperbolic cosine. The term of order two involves only
+the first moment on the doubled circle. Set
+\begin{equation}\label{eq:moments}
+ \zeta_u:=\int_{A_u}e^{2i\alpha}\dd\sigma(\alpha),\qquad
+ \tau_u:=\frac{\sin(\pi m_u)}{\pi}.
+\end{equation}
+We have $|\zeta_u|\leq\tau_u$. On a nontrivial slice equality holds
+precisely for a double arc, whose axis makes an angle
+$\frac12\arg\zeta_u$ with the first coordinate axis, modulo $\pi$.
+Moreover, $\tau_u-|\zeta_u|$ controls the distance of the slice from
+a double arc (see Lemma~\ref{lem:bathtub}). Denoting by $\eta$ the distribution of $(|x|,y)$ under $\gamma_n$, we prove in
+Lemma~\ref{lem:global-deficit} that for every half-turn symmetric set $E$
+\begin{equation}\label{eq:global-deficit}
+ F_\rho(E^\star)-F_\rho(E)\geq
+ \iint\Lambda_\rho(u,v)
+ \bigl(\tau_u\tau_v-\re(\zeta_u\overline{\zeta_v})\bigr)
+                       \dd\eta(u)\dd\eta(v),
+\end{equation}
+where $\Lambda_\rho$ is strictly positive for $\rho\ne0$. Thus for two nontrivial
+slices the integrand vanishes only if both are double arcs with the
+same axis, however far apart the slices may be. This explains the
+rigidity in Theorem~\ref{thm:rigidity}.
+
+To obtain a quantitative estimate we have to take into account that
+$\tau_u$ vanishes as the slice becomes empty or full and that, for $v$
+fixed, $\Lambda_\rho(u,v)$ tends to zero as $r\downarrow0$ or $|u|\to
+\infty$. In the plane, set $q=e^{-r^2/2}$ and $\nu=\rho^2/(1-\rho^2)$.
+The radial factor $b(q)=2q^\nu\log(1/q)$ in \eqref{eq:planar-weight}
+satisfies $b(q)\sim 2(1-q)\sim r^2$ as $r\downarrow0$. In the tail,
+$b(q)=o(q)$ as $q\downarrow0$ precisely when $\nu>1$, or equivalently
+$|\rho|>1/\sqrt2$. This gives the threshold in
+Theorem~\ref{thm:planar-threshold}. We prove the lower bound in
+Section~\ref{sec:quantitative} and give the examples in
+Section~\ref{sec:sharpness}.
+
+Letting $\rho\uparrow1$ also gives the Gaussian perimeter inequality
+of \cite{BCJ} and extends it, in its localized form, to half-turn
+symmetric sets. Section~\ref{sec:consequences} gives the proof and
+explains why the assumptions on the slices matter.
+
+\subsection*{Previous results}
+Borell's proof of the noise-stability inequality for half-spaces
+\cite{Bo85} relies on Ehrhard symmetrization \cite{Eh83}. Other proofs
+make use of spherical symmetrization \cite{IM12}, which allows one to
+consider several Gaussian vectors, of semigroup methods \cite{MN15a},
+of stochastic calculus \cite{El15} and of the calculus of variations
+\cite{HT21}. For uniqueness and quantitative estimates we refer to
+Mossel and Neeman~\cite{MN15a} and Eldan~\cite{El15}. As $\rho\uparrow1$
+one recovers the Gaussian isoperimetric inequality of Borell~\cite{Bo75}
+and Sudakov--Tsirelson~\cite{ST74} (see also \cite{Led96}). Quantitative
+and dimension-free estimates for the latter inequality are studied in
+\cite{BBJ17,CFMP11,MN15b}. We recall also the role of noise stability in
+the analysis of Boolean functions and in hardness of approximation,
+through the Majority is Stablest theorem \cite{MOO10} (see
+\cite[Chapter~11]{OD14}).
+
+For centrally symmetric sets much less is known. In dimension one,
+for $|\rho|$ sufficiently small depending on the measure, a centered
+interval or its complement is optimal
+\cite[Theorem~1.5]{HeilmanNoise}. In higher dimensions a ball or its
+complement need not be optimal \cite[Theorem~1.8]{HeilmanNoise}. For the
+perimeter problem the conjectured minimizers are the round cylinders
+$B_r^k\times\R^{n-k}$ and their complements
+\cite[Conjecture~1.3]{He21a}. The conjecture is elementary on the line
+and has been proved in the plane \cite{Mil26}, using the structural
+results of \cite{BCJ}. For Gaussian measure sufficiently close to one,
+with a threshold independent of the dimension, the only minimizers are
+symmetric strips \cite{BJ20}. We refer to \cite{LM19} for the local
+minimality of balls, to \cite{He21a,He22} for convex minimizers and
+minimizers of the form $\Omega\times\R$, and to \cite{Ba01} for the
+boundary measure associated with the $\ell^\infty$ enlargement of
+unconditional sets.
+
+As observed in \cite{HeilmanNoise}, the competition between different
+shapes makes the choice of a symmetrization difficult. Cap and two-point
+symmetrizations, like Ehrhard symmetrization, in general do not preserve
+central symmetry. Bonnesen introduced the double-arc rearrangement for
+planar convex sets in the Euclidean setting \cite{Bon29} (see also
+\cite{CL13,FMP14}). For the Euclidean perimeter in the plane,
+Gambicchia~\cite{Gam26} proved the corresponding inequality when all
+the nontrivial circular slices are disconnected. Circular rearrangement
+also occurs in Heilman's study of noise-stable partitions into three
+sets \cite{He23}. For equality and stability in the Riesz--Sobolev
+inequality on the circle and on compact connected abelian groups we
+refer to \cite{CI22}.
+
+\section{The double-arc rearrangement}\label{sec:rearrangement}
+
+\subsection{Definition and first properties}\label{sec:definition}
+We write
+$\mathrm d\gamma_n(X)=(2\pi)^{-n/2}e^{-|X|^2/2}\dd X$.
+With the notation of \eqref{eq:slices} we have
+\begin{equation}\label{eq:disintegration}
+ \int_{\R^n}f\dd\gamma_n
+ =\int\!\left(\int_\T f(r\omega_\alpha,y)\dd\sigma(\alpha)\right)\!\dd\eta(r,y),
+ \qquad
+ \mathrm d\eta(r,y):=re^{-r^2/2}\dd r\dd\gamma_{n-2}(y).
+\end{equation}
+Here and in the sequel, when $n=2$ we omit $y$ and understand $\gamma_0$
+to be the unit mass at a point. We call $u=(r,y)$ a \emph{base point}
+and write $f_u(\alpha)=f(r\omega_\alpha,y)$. We shall also use the map
+$\Phi(r,y,\omega)=(r\omega,y)$, $\omega\in\mathbb S^1$.
+
+Let $|\alpha|_\pi:=\min_{j\in\mathbb Z}|\alpha-j\pi|$. For a set $E$
+and a nonnegative function $f$ we define
+\begin{equation}\label{eq:rearrangement}
+ E^\star:=\Bigl\{(r\omega_\alpha,y):\ r>0,\
+      |\alpha|_\pi<\frac\pi2\,m_u\Bigr\},
+ \qquad
+ f^\star(r\omega_\alpha,y):=\int_0^\infty
+ \one_{\left\{|\alpha|_\pi<\frac\pi2\,\sigma(\{f_u>\lambda\})\right\}}
+ \dd\lambda,
+\end{equation}
+where $u=(r,y)$. The values on $\{x=0\}$ are immaterial. Clearly
+$(\one_E)^\star=\one_{E^\star}$. In the notation of \cite{BCJ} we have
+$E^\star=F_{\mu_E}$, where $\mu_E$ is the Gaussian length of the slices.
+
+By Tonelli's theorem the map $(u,\lambda)\mapsto\sigma(\{f_u>\lambda\})$
+is measurable and so is $f^\star$. Since for almost every $u$ the former
+map is nonincreasing and right-continuous in $\lambda$,
+\[
+ \{f^\star_u>\lambda\}
+ =\Bigl\{|\alpha|_\pi<\frac\pi2\,\sigma(\{f_u>\lambda\})\Bigr\}
+ \qquad\text{for every }\lambda\geq0.
+\]
+In particular $\{f^\star>\lambda\}=\{f>\lambda\}^\star$. Taking the
+measure of the slices and using the layer-cake formula together with
+\eqref{eq:disintegration} we obtain
+\begin{align}
+ \sigma(\{f^\star_u>\lambda\})&=\sigma(\{f_u>\lambda\}),
+      \label{eq:fiber-eq}\\
+ \|f^\star\|_{L^p(\gamma_n)}&=\|f\|_{L^p(\gamma_n)}
+      \qquad(1\leq p\leq\infty). \label{eq:norms}
+\end{align}
+The first equality holds for almost every $u$. In the second one we
+allow both sides to be infinite. Thus
+\begin{equation}\label{eq:measure-preservation}
+ \gamma_n(E^\star)=\gamma_n(E),
+\end{equation}
+and changing $f$ on a null set does not affect $f^\star$ up to null sets.
+
+Note that $f^\star$ is even in both $x_1$ and $x_2$. Any coordinate
+reflection in $y$ leaving $f$ invariant leaves also the distribution of
+$f_u$ invariant. The same holds for $y\mapsto-y$ if $f$ is centrally
+symmetric, since in this case $f_{(r,-y)}(\alpha)=f_{(r,y)}(\alpha+\pi)$.
+Hence the rearrangement preserves both unconditionality and central
+symmetry.
+
+\subsection{The doubled circle}\label{sec:doubled}
+The doubling map $D\colon\T\to\T$, $D(\alpha)=2\alpha\bmod 2\pi$,
+identifies $\R/\pi\mathbb Z$ with $\T$. If $A\subset\T$ is antipodally
+symmetric, then $D^{-1}(D(A))=A$. Since $D$ preserves $\sigma$, we have
+$\sigma(D(A))=\sigma(A)$. The preimage of an arc of length $\ell$
+centered at zero consists of two opposite arcs of length $\ell/2$ each
+(see Figure~\ref{fig:idea}).
+Thus, denoting by $\#$ the symmetric decreasing rearrangement on $\T$
+centered at zero, we have
+\[
+ A^\star=D^{-1}\bigl(D(A)^\#\bigr).
+\]
+
+Similarly, if $a\in L^1(\T)$ is nonnegative and $\pi$-periodic, we can
+write $a=\bar a\circ D$. Since $\{\bar a>\lambda\}=D(\{a>\lambda\})$,
+applying the preceding identity to the superlevel sets of $a$ gives
+\begin{equation}\label{eq:pullback}
+ a^\star:=\bar a^\#\circ D.
+\end{equation}
+In particular, $(f_u)^\star=(f^\star)_u$ for almost every $u$ whenever
+$f$ is half-turn symmetric.
+
+\section{The noise-stability inequality}\label{sec:circle}
+
+\subsection{Rearrangement on the circle}
+We recall the following form of the rearrangement inequality on $\T$.
+
+\begin{theoremA}[Baernstein--Taylor~\cite{BT}, Friedberg--Luttinger~\cite{FL76}]
+Let $a,b\in L^1(\T)$ be nonnegative, and let $h:[-1,1]\to[0,\infty)$ be bounded
+and nondecreasing. Then
+\begin{equation}\label{eq:BT}
+ \int_{\T^2}a(\alpha)b(\beta)h(\cos(\alpha-\beta))
+              \dd\sigma(\alpha)\dd\sigma(\beta)
+ \leq
+ \int_{\T^2}a^\#(\alpha)b^\#(\beta)h(\cos(\alpha-\beta))
+              \dd\sigma(\alpha)\dd\sigma(\beta),
+\end{equation}
+where $a^\#$ and $b^\#$ are the symmetric decreasing rearrangements of $a$ and
+$b$ on the circle, centered at $0$.
+\end{theoremA}
+
+In this form the inequality is stated in \cite[Theorem~4.1]{ONeill},
+on spheres of any dimension. Since $\alpha\mapsto h(\cos\alpha)$ is even
+and nonincreasing on $(0,\pi)$, it is also a particular case of the
+periodic rearrangement inequality in \cite[Theorem~4.1]{CCM25}. More
+general versions were proved independently in \cite{BT} and \cite{FL76}
+(see also \cite[Theorem~7.3]{Bae19}).
+
+The angular part of the Gaussian integral will be of the form
+\[
+ I_\kappa(a,b):=\int_{\T^2}a(\alpha)b(\beta)
+       e^{\kappa\cos(\alpha-\beta)}
+       \dd\sigma(\alpha)\dd\sigma(\beta).
+\]
+Here $a,b\in L^1(\T)$ are nonnegative and $\kappa\in\R$.
+
+\begin{lemma}[Antipodal angular rearrangement]\label{lem:angular}
+Let $a,b\in L^1(\T)$ be nonnegative and $\pi$-periodic, and let $\kappa\in\R$.
+Then
+\begin{equation}\label{eq:angular-inequality}
+ I_\kappa(a,b)\leq I_\kappa(a^\star,b^\star),
+\end{equation}
+where $a^\star$ and $b^\star$ are defined by \eqref{eq:pullback}.
+\end{lemma}
+
+\begin{proof}
+By the change of variable $\alpha\mapsto\alpha+\pi$ we have
+$I_\kappa(a,b)=I_{-\kappa}(a,b)$. Averaging we get
+\[
+ I_\kappa(a,b)=
+ \int_{\T^2}a(\alpha)b(\beta)
+ \cosh\bigl(\kappa\cos(\alpha-\beta)\bigr)
+ \dd\sigma(\alpha)\dd\sigma(\beta).
+\]
+Now the kernel is $\pi$-periodic in both variables. More precisely,
+\begin{equation}\label{eq:folded-kernel}
+ \cosh\bigl(\kappa\cos(\alpha-\beta)\bigr)
+   =h_\kappa(\cos(2\alpha-2\beta)),
+ \qquad
+ h_\kappa(w):=\cosh\left(\kappa\sqrt{\frac{1+w}{2}}\right)
+ \quad(-1\leq w\leq1).
+\end{equation}
+Hence, doubling both angles, we obtain
+\begin{equation}\label{eq:doubling}
+ I_\kappa(a,b)=
+ \int_{\T^2}\bar a(\alpha)\bar b(\beta)
+ h_\kappa(\cos(\alpha-\beta))\dd\sigma(\alpha)\dd\sigma(\beta).
+\end{equation}
+For either sign of $\kappa$ the function $h_\kappa$ is bounded,
+nonnegative and nondecreasing. By Theorem~A the last integral can
+only increase if we replace $\bar a,\bar b$ by $\bar a^\#,\bar b^\#$.
+In view of \eqref{eq:pullback} and \eqref{eq:doubling} the resulting
+integral is $I_\kappa(a^\star,b^\star)$.
+\end{proof}
+
+\subsection{Integration over the slices}\label{sec:proof}
+Fix $0<|\rho|<1$ and set $d_\rho:=1-\rho^2$. The density of the law
+of $(X,Z)$ with respect to $\gamma_n\otimes\gamma_n$ is the Mehler kernel
+\begin{equation}\label{eq:joint}
+ d_\rho^{-n/2}\exp\left(-\frac{\rho^2(|X|^2+|Z|^2)-2\rho X\cdot Z}
+                  {2d_\rho}\right).
+\end{equation}
+Writing $X=(r\omega_\alpha,y)$, $Z=(s\omega_\beta,z)$ and
+$u=(r,y)$, $v=(s,z)$, we have
+$X\cdot Z=rs\cos(\alpha-\beta)+y\cdot z$. Thus the kernel factors as
+$w_\rho(u,v)e^{\kappa\cos(\alpha-\beta)}$, where $\kappa=\rho rs/d_\rho$ and
+\begin{equation}\label{eq:normalized-weight}
+ w_\rho(u,v)
+ :=d_\rho^{-n/2}
+ \exp\left(-\frac{\rho^2(r^2+s^2+|y|^2+|z|^2)}{2d_\rho}
+                 +\frac{\rho y\cdot z}{d_\rho}\right).
+\end{equation}
+For nonnegative $f,g\in L^2(\gamma_n)$, by \eqref{eq:disintegration}
+and Tonelli's theorem,
+\begin{equation}\label{eq:disintegrated-bilinear}
+ \B_\rho(f,g)=
+ \iint w_\rho(u,v)\,I_\kappa(f_u,g_v)\dd\eta(u)\dd\eta(v),
+ \qquad \kappa=\frac{\rho rs}{d_\rho}.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By \eqref{eq:disintegration} and \eqref{eq:symmetry}, for almost every
+$u,v$ the functions $f_u,g_v$ belong to $L^2(\T)$ and are $\pi$-periodic.
+Since $w_\rho$ is positive, applying Lemma~\ref{lem:angular} in
+\eqref{eq:disintegrated-bilinear} we obtain
+\[
+ \B_\rho(f,g)\leq\B_\rho(f^\star,g^\star)
+ \leq\norm{f^\star}\norm{g^\star}=\norm f\norm g,
+\]
+where the second inequality follows from the Cauchy--Schwarz inequality
+for the joint law of $(X,Z)$ and the equality from \eqref{eq:norms}.
+Taking characteristic functions we get \eqref{eq:sets-bilinear}
+and \eqref{eq:noise}.
+\end{proof}
+
+\section{The deficit, rigidity and planar maximizers}\label{sec:rigidity}
+
+\subsection{The first moment on the doubled circle}
+Given an antipodally symmetric set $A\subset\T$, we set
+\[
+ \zeta(A):=\int_A e^{2i\alpha}\dd\sigma(\alpha),\qquad
+ \tau(m):=\frac{\sin(\pi m)}{\pi}\quad(0\leq m\leq1).
+\]
+If $D_{\theta,m}$ denotes the double arc of measure $m$ centered at
+$\theta$ and $\theta+\pi$, then $A^\star=D_{0,\sigma(A)}$ and a
+direct computation gives
+\begin{equation}\label{eq:arc-moment}
+ \zeta(D_{\theta,m})=e^{2i\theta}\tau(m).
+\end{equation}
+Thus, for $0<m<1$, the moment determines the axis of a double arc.
+We shall need an estimate of the distance from a given double arc
+in terms of the component of the moment in the corresponding direction.
+
+\begin{lemma}[Quantitative angular bathtub inequality]\label{lem:bathtub}
+Let $A\subset\T$ be antipodally symmetric with $m:=\sigma(A)$, let
+$\theta\in\R$, and let $d:=\sigma(A\sd D_{\theta,m})$. Then
+\begin{equation}\label{eq:bathtub-quant}
+ \tau(m)-\re\bigl(e^{-2i\theta}\zeta(A)\bigr)
+ \geq 2\tau(m)\left(1-\cos\frac{\pi d}{2}\right)
+ \geq 2\tau(m)d^2.
+\end{equation}
+In particular, $|\zeta(A)|\leq\tau(m)$. Moreover, if $0<m<1$, then
+$|\zeta(A)|=\tau(m)$ if and only if $A=D_{\theta',m}$ modulo null sets for some
+$\theta'\in\R$.
+\end{lemma}
+
+\begin{proof}
+By a rotation we may assume that $\theta=0$. Let $I=(-\pi m,\pi m)$.
+Then $D_{0,m}=D^{-1}(I)$ and $\sigma(D(A))=m$. On the doubled circle
+we have
+\[
+ \tau(m)-\re\zeta(A)
+ =\int_{I\setminus D(A)}\cos\alpha\dd\sigma(\alpha)
+  -\int_{D(A)\setminus I}\cos\alpha\dd\sigma(\alpha).
+\]
+Both sets on the right-hand side have measure $d/2$. Since $\cos\alpha$
+decreases with $|\alpha|$ on $[-\pi,\pi]$, the first integral is least
+when we take the two intervals just inside the endpoints of $I$, and
+the second is largest when we take the two intervals just outside.
+Each interval has length $\ell=\pi d/2$. Notice that
+$\ell\leq\pi\min\{m,1-m\}$, since $d/2\leq\min\{m,1-m\}$.
+Hence the difference is bounded from below by
+\[
+ \frac1\pi\left(\int_{\pi m-\ell}^{\pi m}\cos\alpha\dd\alpha
+                  -\int_{\pi m}^{\pi m+\ell}\cos\alpha\dd\alpha\right)
+ =\frac{2\sin(\pi m)}{\pi}(1-\cos\ell).
+\]
+As $d\leq1$, concavity gives $\sin(\pi d/4)\geq d/\sqrt2$ and therefore
+$1-\cos\ell\geq d^2$. This proves \eqref{eq:bathtub-quant}. Choosing
+$\theta$ so that $e^{-2i\theta}\zeta(A)=|\zeta(A)|$ and recalling
+\eqref{eq:arc-moment} we obtain the remaining assertions.
+\end{proof}
+
+\subsection{An estimate of the deficit}
+In order to estimate the deficit we retain the term involving the
+first moments in the expansion of the kernel.
+
+\begin{lemma}[Angular deficit]\label{lem:angular-deficit}
+Let $A,B\subset\T$ be antipodally symmetric, and let $\kappa\in\R$. Then
+\begin{equation}\label{eq:angular-deficit}
+ I_\kappa(\one_{A^\star},\one_{B^\star})
+       -I_\kappa(\one_A,\one_B)
+ \geq\frac{\kappa^2}{4}
+ \Bigl(\tau(\sigma(A))\,\tau(\sigma(B))
+           -\re\bigl(\zeta(A)\overline{\zeta(B)}\bigr)\Bigr)
+ \geq0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The point is that after subtracting the affine part of $h_\kappa$
+the remainder still satisfies the assumptions of Theorem~A. Indeed,
+\begin{equation}\label{eq:kernel-extraction}
+ h_\kappa(w)=1+\frac{\kappa^2}{4}(1+w)+G_\kappa(w),
+ \qquad
+ G_\kappa(w):=\sum_{j=2}^\infty
+ \frac{\kappa^{2j}}{(2j)!}\left(\frac{1+w}{2}\right)^j,
+\end{equation}
+and $G_\kappa$ is bounded, nonnegative and nondecreasing on $[-1,1]$.
+In \eqref{eq:doubling} the constant terms give the same contribution
+before and after rearrangement, while the integral corresponding to
+$G_\kappa$ can only increase. Finally,
+\[
+ \int_{\T^2}\one_A(\alpha)\one_B(\beta)
+        \cos(2\alpha-2\beta)\dd\sigma(\alpha)\dd\sigma(\beta)
+ =\re\bigl(\zeta(A)\overline{\zeta(B)}\bigr),
+\]
+and for the rearranged sets the last expression equals
+$\tau(\sigma(A))\tau(\sigma(B))$ by \eqref{eq:arc-moment}.
+The conclusion follows from Lemma~\ref{lem:bathtub}.
+\end{proof}
+
+We use the notation $\zeta_u=\zeta(A_u)$, $\tau_u=\tau(m_u)$ of
+\eqref{eq:moments}.
+
+\begin{lemma}[Deficit bound]\label{lem:global-deficit}
+Let $0<|\rho|<1$, and for $u=(r,y)$ and $v=(s,z)$ let
+\begin{equation}\label{eq:Lambda}
+ \Lambda_\rho(u,v):=\frac14
+            \left(\frac{\rho rs}{d_\rho}\right)^2w_\rho(u,v)>0.
+\end{equation}
+If $E\subset\R^n$ is half-turn symmetric, then \eqref{eq:global-deficit}
+holds, and the integrand there is nonnegative.
+\end{lemma}
+
+\begin{proof}
+We subtract \eqref{eq:disintegrated-bilinear} for $f=g=\one_E$
+from the same identity for $f=g=\one_{E^\star}$ and apply
+Lemma~\ref{lem:angular-deficit} with $\kappa=\rho rs/d_\rho$.
+\end{proof}
+
+\subsection{The common axis}
+\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
+Let $V=\{u:0<m_u<1\}$. If $\eta(V)=0$, then $E=E^\star$ and there is
+nothing to prove. Otherwise, if equality holds in \eqref{eq:noise},
+by \eqref{eq:global-deficit} and the strict positivity of
+$\Lambda_\rho$ we have
+\[
+ 0<\tau_u\tau_v
+ =\re(\zeta_u\overline{\zeta_v})
+ \leq|\zeta_u|\,|\zeta_v|\leq\tau_u\tau_v
+\]
+for almost every $(u,v)\in V\times V$. Thus both moments have
+maximal modulus and the same phase. By Fubini's theorem we may fix
+$v_0\in V$ for which the above equalities hold for almost every
+$u\in V$. Writing $e^{2i\theta}=\zeta_{v_0}/\tau_{v_0}$ we get
+$\zeta_u=e^{2i\theta}\tau_u$ for almost every $u\in V$.
+By \eqref{eq:bathtub-quant} all these slices are double arcs with
+axis $\theta$. Since rotations leave the trivial slices unchanged,
+\eqref{eq:disintegration} gives $E=R_\theta E^\star$. The converse
+follows from the invariance of the joint law under simultaneous
+rotations.
+\end{proof}
+
+\subsection{Planar maximizers}\label{sec:planarmax}
+\begin{proof}[Proof of Theorem~\ref{thm:planar-maximizers}]
+By \eqref{eq:sign} we may assume $\rho>0$. Write $t=-\log\rho$ and let
+\[
+ P_s f(X)=\int_{\R^n}f(e^{-s}X+\sqrt{1-e^{-2s}}\,W)\dd\gamma_n(W).
+\]
+On the Hermite basis $P_s H_k=e^{-s|k|}H_k$, so $P_{t/2}$ is compact
+and injective. For related compactness arguments see \cite[Lemmas~2.1 and~5.1]{HeilmanNoise}. Consider
+the relaxed problem on the weakly compact convex set
+\[
+ \mathcal K_M=\Bigl\{f\in L^2(\gamma_n):0\leq f\leq1,\quad
+ f\text{ unconditional},\quad\int f\dd\gamma_n=M\Bigr\}.
+\]
+By self-adjointness and the semigroup law, the functional
+$\B_\rho(f,f)=\norm{P_{t/2}f}^2$ is weakly continuous
+there and strictly convex, so it attains its maximum and each maximizer
+is an extreme point. Such a point is a characteristic function.
+Indeed, otherwise $\{\delta<f<1-\delta\}$ has positive measure for
+some $\delta>0$. Bisect it in the positive orthant and reflect to
+obtain two unconditional sets $S_1,S_2$ of equal positive measure. Then $f$ is the midpoint of
+the distinct functions $f\pm\delta(\one_{S_1}-\one_{S_2})\in\mathcal K_M$.
+
+In the plane $E^\star$ is unconditional for every centrally symmetric
+$E$ and $F_\rho(E^\star)\geq F_\rho(E)$ by Theorem~\ref{thm:main}.
+The two maxima therefore coincide. Theorem~\ref{thm:rigidity} gives
+$E=R_\theta E^\star$ for each centrally symmetric maximizer, and the
+rotated coordinate axes are lines of symmetry.
+\end{proof}
+
+\smallskip\noindent\textit{Choice of axes.}
+In any dimension, let $E$ be a maximizer of $F_\rho$ among the
+unconditional sets of given measure, which exists by the first part of
+the preceding proof, and order the coordinates so that
+$b_i=\int_E x_i^2\dd\gamma_n$ are nonincreasing. For $i<j$
+rearrangement in the $(x_i,x_j)$-plane preserves unconditionality, so
+equality holds in \eqref{eq:noise}. By Theorem~\ref{thm:rigidity} and
+reflection,
+$\zeta_u=\pm\tau_u$ with one common sign, measuring angles from $e_i$.
+Since
+\[
+ 0\leq b_i-b_j=\int r^2\zeta_u\dd\eta(u)
+             =\pm\int r^2\tau_u\dd\eta(u),
+\]
+the slices are centered on the $x_i$-axis, and if $b_i=b_j$ almost
+every slice is empty or full.
+
+\section{Quantitative stability}\label{sec:quantitative}
+
+\subsection{Choice of the axis}\label{sec:axis}
+Let $E$ be half-turn symmetric and let $0<|\rho|<1$. Writing
+$\zeta_u=|\zeta_u|e^{2i\theta_u}$, with $\theta_u$ arbitrary if
+$\zeta_u=0$, we have
+\[
+ \tau_u\tau_v-\re(\zeta_u\overline{\zeta_v})
+ =\bigl(\tau_u\tau_v-|\zeta_u||\zeta_v|\bigr)
+  +|\zeta_u||\zeta_v|\bigl(1-\cos(2\theta_u-2\theta_v)\bigr).
+\]
+The first term measures the loss due to the shape of the slices, the
+second one the loss due to their relative orientation. In order to
+estimate the asymmetry we have to compare all the slices with double
+arcs having the same axis. We choose this axis by averaging the moments,
+with a weight which will depend on the estimate we wish to prove.
+
+Let $\mu$ be a finite nonnegative measure on the set of base points,
+absolutely continuous with respect to $\eta$, and set
+\[
+ \tau_\mu:=\int\tau_u\dd\mu(u),\qquad
+ \zeta_\mu:=\int\zeta_u\dd\mu(u).
+\]
+We choose $\theta$ so that $e^{-2i\theta}\zeta_\mu=|\zeta_\mu|$,
+taking any $\theta$ if $\zeta_\mu=0$, and let
+$d_u:=\sigma(A_u\sd D_{\theta,m_u})$. By Lemma~\ref{lem:bathtub},
+\[
+ \tau_\mu-|\zeta_\mu|
+ =\int\bigl(\tau_u-\re(e^{-2i\theta}\zeta_u)\bigr)\dd\mu(u)
+ \geq 2\int\tau_u d_u^2\dd\mu(u).
+\]
+On the other hand, since the two sets defining $d_u$ have the same
+measure, by the concavity of the sine on $[0,\pi/2]$ we have
+\begin{equation}\label{eq:distance-slice-mass}
+ d_u\leq2\min\{m_u,1-m_u\}\leq\sin(\pi m_u)=\pi\tau_u .
+\end{equation}
+Multiplying the previous estimate for $\tau_\mu-|\zeta_\mu|$ by
+$\tau_\mu+|\zeta_\mu|$ we conclude that
+\begin{equation}\label{eq:average-axis}
+ \tau_\mu^2-|\zeta_\mu|^2
+ \geq 2\tau_\mu\int\tau_u d_u^2\dd\mu(u)
+ \geq \frac2{\pi^2}\left(\int d_u\dd\mu(u)\right)
+                   \left(\int d_u^3\dd\mu(u)\right).
+\end{equation}
+We shall use the first inequality when the proportions are bounded
+away from zero and one, and the second one in the general case.
+
+\smallskip\noindent\textit{Local estimates.}
+For a measurable $U$ of positive $\eta$-measure in a compact subset of
+$(0,\infty)\times\R^{n-2}$, put $\lambda=\inf_{U\times U}\Lambda_\rho>0$ and
+$\Acal_U(E)=\inf_\theta\int_U\sigma(A_u\sd D_{\theta,m_u})\dd\eta(u)$.
+Restricting \eqref{eq:global-deficit} to $U\times U$ and using
+\eqref{eq:average-axis} with $\dd\mu=\one_U\dd\eta$ gives
+\begin{equation}\label{eq:local-stability}
+ \Delta_\rho(E)\geq\frac{2\lambda}{\pi^2\eta(U)^2}\Acal_U(E)^4,\qquad
+ \Delta_\rho(E)\geq 2\lambda\tau(\delta)^2\Acal_U(E)^2
+ \quad\text{if }\delta\leq m_u\leq1-\delta\text{ a.e.\ on }U.
+\end{equation}
+Here $0<\delta\leq1/2$. Use Jensen's inequality for $d_u^3$ in the first
+case and $\tau_u\geq\tau(\delta)$ followed by Cauchy--Schwarz in the second.
+
+\subsection{The global estimate in the plane}\label{sec:planar-bound}
+The advantage of working in the plane is that $\Lambda_\rho$ is a
+product. We can therefore use \eqref{eq:average-axis} on the whole
+interval of radii, even though the infimum of $\Lambda_\rho$ is zero.
+
+Let $E\subset\R^2$ be centrally symmetric. We pass from $r$ to
+$q=e^{-r^2/2}$ and write $A_q,m_q,\zeta_q,\tau_q$ for the slice at
+$r(q)=\sqrt{2\log(1/q)}$ and the corresponding quantities.
+In this variable $\eta$ is Lebesgue measure on $(0,1)$ and, by
+\eqref{eq:normalized-weight} and \eqref{eq:Lambda}, with $q'$
+corresponding to the second slice,
+\begin{equation}\label{eq:planar-weight}
+ \Lambda_\rho=k_\rho\,b(q)b(q'),\qquad
+ b(q):=2q^\nu\log(1/q),\qquad \nu:=\frac{\rho^2}{d_\rho},\qquad
+ k_\rho:=\frac{\rho^2}{4d_\rho^3}.
+\end{equation}
+We apply \eqref{eq:average-axis} with $\dd\mu=b(q)\dd q$
+and denote the two moments by $\tau_b,\zeta_b$. For the corresponding
+choice of $\theta$ we have, with $d_q=\sigma(A_q\sd D_{\theta,m_q})$,
+\begin{equation}\label{eq:planar-distance}
+ \Acal(E)\leq\int_0^1 d_q\dd q .
+\end{equation}
+Moreover, by \eqref{eq:global-deficit} and \eqref{eq:planar-weight},
+\begin{equation}\label{eq:planar-weighted-product}
+ \Delta_\rho(E)\geq k_\rho(\tau_b^2-|\zeta_b|^2)
+ \geq\frac{2k_\rho}{\pi^2}
+       \left(\int_0^1 b\,d_q\dd q\right)\left(\int_0^1 b\,d_q^3\dd q\right).
+\end{equation}
+
+\smallskip\noindent\textit{An interpolation inequality.}
+Thus we have to estimate the integral of $d_q$ in terms of two
+weighted integrals. We first consider a weight which vanishes linearly
+at both ends. Let $g(q):=\min\{q,1-q\}$. We claim that for every
+measurable $f:(0,1)\to[0,1]$,
+\begin{equation}\label{eq:interpolation}
+ \int_0^1f\dd q
+ \leq(1+4^{2/3})\left(\int_0^1gf\dd q\right)^{1/4}
+                \left(\int_0^1gf^3\dd q\right)^{1/4}.
+\end{equation}
+Denote by $J_1,J_3$ the two integrals on the right-hand side. On
+$\{g\leq\ell\}$ we use H\"older's inequality, while on $\{g>\ell\}$
+we simply use $f\leq gf/\ell$. For every $\ell>0$ this gives
+\[
+ \int_0^1f\dd q
+ \leq J_3^{1/3}
+        \left(\int_{\{g\leq\ell\}}g^{-1/2}\dd q\right)^{2/3}
+       +\frac{J_1}\ell
+ \leq J_3^{1/3}(4\sqrt\ell)^{2/3}+\frac{J_1}\ell .
+\]
+Indeed, the integral of $g^{-1/2}$ over $\{g\leq\ell\}$ equals
+$4\sqrt{\min\{\ell,1/2\}}$.
+If $J_1J_3>0$ we choose $\ell=J_1^{3/4}J_3^{-1/4}$, which proves
+\eqref{eq:interpolation}. Otherwise $f=0$ almost everywhere.
+
+\begin{proof}[Proof of Theorem~\ref{thm:planar-threshold}, part \textup{(i)},
+for $|\rho|\leq1/\sqrt2$]
+In this range $\nu\leq1$ and $q^\nu\geq q$. Since $\log(1/q)\geq1-q$, we have
+\[
+ b(q)\geq2q(1-q)\geq g(q).
+\]
+Applying \eqref{eq:interpolation} with $f(q)=d_q$ and using
+\eqref{eq:planar-weighted-product} and \eqref{eq:planar-distance} we get
+\[
+ \Delta_\rho(E)
+ \geq\frac{2k_\rho}{\pi^2}
+      \left(\int_0^1g\,d_q\dd q\right)\left(\int_0^1g\,d_q^3\dd q\right)
+ \geq\frac{2k_\rho}{\pi^2(1+4^{2/3})^4}
+      \left(\int_0^1d_q\dd q\right)^4
+ \geq C_\rho\,\Acal(E)^4
+\]
+with
+\begin{equation}\label{eq:quartic-constant}
+ C_\rho=\frac{2k_\rho}{\pi^2(1+4^{2/3})^4}
+  =\frac{\rho^2}{2\pi^2 (1-\rho^2)^3(1+4^{2/3})^4}.
+\end{equation}
+In particular the estimate holds at $|\rho|=1/\sqrt2$.
+\end{proof}
+
+\subsection{The estimate above the threshold}\label{sec:beyond}
+For $\nu>1$ the quotient $b/g$ tends to zero as $q\downarrow0$.
+We may, however, discard two intervals of total length
+$\Acal(E)/2$ and still account for at least half the asymmetry.
+Estimating $b/g$ on the remaining interval gives a slightly stronger
+result than Theorem~\ref{thm:planar-threshold}\,\textup{(i)}.
+
+\begin{proposition}[Global estimate for large correlation]\label{prop:beyond}
+Let $1/\sqrt2<|\rho|<1$. There is a constant $c_\rho>0$ such that, for
+every centrally symmetric set $E\subset\R^2$,
+\begin{equation}\label{eq:beyond}
+ \Delta_\rho(E)\geq c_\rho\,\Acal(E)^{2/(1-\rho^2)}
+             \log^2\!\frac{e}{\Acal(E)},
+\end{equation}
+where the right-hand side is zero if $\Acal(E)=0$.
+\end{proposition}
+
+\begin{proof}
+We may assume that $a:=\Acal(E)>0$. Let $S:=\{q:g(q)\geq a/4\}$.
+Since $d_q\leq1$ and $|(0,1)\setminus S|=a/2$, by
+\eqref{eq:planar-distance} we have $\int_S d_q\dd q\geq a/2$.
+We claim that
+\[
+ b(q)\geq C_\nu\,a^{\nu-1}\log(e/a)\,g(q)
+ \quad\text{for }q\in S,\qquad\text{where } C_\nu:=4^{1-\nu}\frac{\nu-1}{\nu}.
+\]
+Indeed, for $q\geq1/2$ we have $b(q)/g(q)\geq2^{1-\nu}$ by
+$\log(1/q)\geq1-q$, and
+$a^{\nu-1}\log(e/a)\leq1+1/(\nu-1)$. For $a/4\leq q\leq1/2$
+we have $b(q)/g(q)=2q^{\nu-1}\log(1/q)$. The only critical point of
+this function on $(0,1)$ is a maximum. It suffices therefore to check
+the estimate at $a/4$ and $1/2$. At the first point it follows from
+$\log(4/a)\geq\log(e/a)$ and at the second it was proved above.
+
+Applying \eqref{eq:interpolation} to $f(q)=d_q\one_S(q)$ we obtain
+\[
+ \left(\int_S g\,d_q\dd q\right)\left(\int_S g\,d_q^3\dd q\right)
+ \geq\frac{(a/2)^4}{(1+4^{2/3})^4}.
+\]
+Using the lower bound for $b$ on $S$ in
+\eqref{eq:planar-weighted-product} and observing that
+$4+2(\nu-1)=2/(1-\rho^2)$ we get \eqref{eq:beyond} with
+$c_\rho=k_\rho C_\nu^2/(8\pi^2(1+4^{2/3})^4)$.
+\end{proof}
+
+Since $\Acal(E)\leq1$, this completes the proof of
+Theorem~\ref{thm:planar-threshold}\,\textup{(i)}.
+
+\section{Optimality of the power in the plane}\label{sec:sharpness}
+
+We give two examples, both of prescribed Gaussian measure
+(see Figure~\ref{fig:examples}). In the first one we change the shape
+of the slices near the origin. In the second one every nontrivial slice
+is already a double arc and the whole deficit is due to the relative
+orientation of two families of arcs. In both examples we make
+use of the fact that a full or empty slice contributes neither to the
+asymmetry nor to the deficit, since
+$I_\kappa(\one_A,\one_\T)=\sigma(A)\int_\T e^{\kappa\cos\beta}\dd\sigma(\beta)$
+depends only on $\sigma(A)$. We are thus free to add a disk or an
+annulus to adjust the Gaussian measure.
+
+\begin{figure}[htbp]
+\centering
+% \Sec{center}{r}{R}{from}{to}       a sector of the annulus r<|x|<R
+\newcommand{\Sec}[5]{\fill[blue!30!gray!60] ([shift={(#4:#2)}]#1) -- ([shift={(#4:#3)}]#1)
+   arc (#4:#5:#3) -- ([shift={(#5:#2)}]#1) arc (#5:#4:#2) -- cycle;}
+\newcommand{\Axes}[2]{\draw[gray,thin] ([shift={(-#2,0)}]#1) -- ([shift={(#2,0)}]#1)
+   ([shift={(0,-#2)}]#1) -- ([shift={(0,#2)}]#1);}
+\begin{tikzpicture}[>=stealth,font=\small]
+\foreach \n/\x in {5/0,6/2.35,9/4.975,10/7.325} {\coordinate (c\n) at (\x,0);}
+\foreach \n in {5,6} {\Sec{c\n}{0.57}{1}{0}{360}}
+\foreach \a in {0,90,180,270} {\Sec{c5}{0}{0.57}{\a-22.5}{\a+22.5}}
+\foreach \a in {0,180} {\Sec{c6}{0}{0.57}{\a-45}{\a+45}}
+\foreach \n in {9,10} {\Sec{c\n}{0}{0.36}{0}{360}
+  \foreach \a in {0,180} {\Sec{c\n}{0.78}{1}{\a-13}{\a+13}}}
+\foreach \a in {116,296} {\Sec{c9}{0.56}{0.78}{\a+13}{\a+167}}
+\foreach \a in {90,270} {\Sec{c10}{0.56}{0.78}{\a+13}{\a+167}}
+\foreach \n in {5,6,9,10} {\Axes{c\n}{1.1}}
+\foreach \n in {5,6} {\draw[gray,densely dotted] (c\n) circle (0.57);}
+\foreach \n in {9,10} {\draw[gray,densely dotted] (c\n) circle (0.56) circle (0.78) circle (1);}
+\foreach \n/\t in {5/E_\varepsilon,6/E_\varepsilon^\star,9/G_h,10/G_h^\star}
+  {\node at ([shift={(0,-1.45)}]c\n) {$\t$};}
+\end{tikzpicture}
+\caption{The sets of Lemmas~\ref{lem:quartic} and~\ref{lem:annuli},
+each followed by its rearrangement. In $G_h$ the angle between the two
+axes tends to zero. The radii and angles are not to scale.}
+\label{fig:examples}
+\end{figure}
+
+\subsection{Slices near the origin}\label{sec:quartic}
+We first show that the power four cannot be lowered, however small
+$|\rho|$ may be.
+
+\begin{lemma}[Concentration near the origin]\label{lem:quartic}
+Let $0<|\rho|<1$ and $M\in(0,1)$. For every sufficiently small $\varepsilon>0$
+there is an unconditional set $E_\varepsilon\subset\R^2$ of finite Gaussian
+perimeter, with $\gamma_2(E_\varepsilon)=M$, such that
+\begin{equation}\label{eq:epsilon-asymmetry}
+ \Acal(E_\varepsilon)
+ =\frac{1-e^{-\varepsilon^2/2}}2
+ \sim\frac{\varepsilon^2}{4}
+\end{equation}
+and
+\begin{equation}\label{eq:quartic-ratio}
+ \frac{\Delta_\rho(E_\varepsilon)}{\Acal(E_\varepsilon)^4}
+ \longrightarrow \frac{4\rho^2}{\pi^2d_\rho^3}
+ \qquad(\varepsilon\downarrow0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $\varepsilon>0$ small let
+\begin{equation}\label{eq:E-epsilon}
+ E_\varepsilon
+ :=\{\varepsilon<r<r_\varepsilon\}
+   \cup\{0<r<\varepsilon,\ \cos(4\alpha)>0\},
+\end{equation}
+where $r_\varepsilon>\varepsilon$ is chosen so that
+\[
+ \gamma_2(\{r<r_\varepsilon\})
+   =M+\tfrac12\gamma_2(\{r<\varepsilon\}).
+\]
+Thus $E_\varepsilon$ is unconditional, has finite Gaussian perimeter
+and has Gaussian measure $M$. In the disk of radius $\varepsilon$ the
+four arcs $A=\{\cos(4\alpha)>0\}$ are replaced by the two arcs
+$A^\star=\{\cos(2\alpha)>0\}$. Since $A$ has period $\pi/2$, it
+occupies half of each interval of length $\pi/2$. In particular,
+$\sigma(A\sd D_{\theta,1/2})=1/2$ for every $\theta$, which gives
+\eqref{eq:epsilon-asymmetry}.
+
+Only pairs of slices with $r,s<\varepsilon$ contribute to the deficit,
+since all the other pairs contain an empty or a full slice.
+As $\zeta(A)=0$, $\zeta(A^\star)=1/\pi$ and
+$0\leq G_\kappa\leq\cosh\kappa-1-\kappa^2/2$, by
+\eqref{eq:kernel-extraction} we get
+\[
+ I_\kappa(\one_{A^\star},\one_{A^\star})
+      -I_\kappa(\one_A,\one_A)
+ =\frac{\kappa^2}{4\pi^2}+O(\kappa^4)
+ \qquad(\kappa\to0).
+\]
+Inserting this expansion in \eqref{eq:disintegrated-bilinear}, with
+$\kappa=\rho rs/d_\rho$, we obtain
+\begin{align}
+ \Delta_\rho(E_\varepsilon)
+ &=\int_0^\varepsilon\int_0^\varepsilon
+ \frac{rs}{d_\rho}e^{-(r^2+s^2)/(2d_\rho)}
+ \left(\frac{\rho^2r^2s^2}{4\pi^2d_\rho^2}
+                    +O_\rho(r^4s^4)\right)\dd r\dd s\notag\\
+ &=\frac{\rho^2}{64\pi^2d_\rho^3}\varepsilon^8
+                      +O_\rho(\varepsilon^{10}),\label{eq:epsilon-deficit}
+\end{align}
+and \eqref{eq:quartic-ratio} follows from \eqref{eq:epsilon-asymmetry}.
+\end{proof}
+
+Notice that all the nontrivial slices have proportion $1/2$. Thus the
+quadratic estimate in \eqref{eq:local-stability} cannot hold uniformly
+down to $r=0$, even for unconditional sets of prescribed measure.
+
+\subsection{Two adjacent annuli in the tail}
+The next example shows why the fourth power no longer suffices when
+$|\rho|>1/\sqrt2$. We place two families of arcs on adjacent annuli in
+the tail. Since $|\kappa|$ is of order $\log(1/h)$ there, the expansion
+used in the previous proof is of no use. We take a
+small double arc on one annulus and the complement of a nearly
+perpendicular small double arc on the other. In this way we keep the
+kernel bounded on the two small arcs. To have positive asymmetry we
+tilt the second axis slightly, thus giving up unconditionality.
+
+\begin{lemma}[Adjacent annuli in the tail]\label{lem:annuli}
+Let $1/\sqrt2<|\rho|<1$ and $M\in(0,1)$. For every sufficiently small $h>0$
+there is a centrally symmetric set $G_h\subset\R^2$ of finite Gaussian
+perimeter, with $\gamma_2(G_h)=M$, such that
+\begin{equation}\label{eq:annuli}
+ \Acal(G_h)=\frac{2h}{\log(1/h)}
+ \qquad\text{and}\qquad
+ \Delta_\rho(G_h)=O_\rho\!\left(\frac{h^{2/(1-\rho^2)}}{\log^2(1/h)}\right)
+ \quad(h\downarrow0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $m=1/\log(1/h)$ and $\delta=\pi m$. We define $G_h$ by
+\[
+ A_q:=\begin{cases}
+ D_{0,m}          & \text{if }q\in(h,2h),\\
+ D_{\delta,1-m}   & \text{if }q\in(2h,3h),\\
+ \T               & \text{if }q\in(1-M+h,1),\\
+ \varnothing      & \text{otherwise}.
+ \end{cases}
+\]
+For $h$ small the three intervals are disjoint. The set $G_h$ is
+centrally symmetric, has finite Gaussian perimeter and satisfies
+$\gamma_2(G_h)=hm+h(1-m)+M-h=M$.
+
+\smallskip\noindent\textit{Step 1. Computation of the asymmetry.}
+Since $D_{\theta,1-m}^c=D_{\theta+\pi/2,m}$ up to null sets,
+taking complements on the second annulus and rotating by $-\pi/2$
+we obtain
+\[
+ \gamma_2(G_h\sd R_\theta G_h^\star)
+ =h\bigl(\sigma(D_{0,m}\sd D_{\theta,m})
+              +\sigma(D_{\delta,m}\sd D_{\theta,m})\bigr).
+\]
+The arcs $D_{0,m}$ and $D_{\delta,m}$ are disjoint up to their endpoints.
+By the triangle inequality the right-hand side is at least $2hm$,
+with equality for $\theta=0$. Hence $\Acal(G_h)=2hm$.
+
+\smallskip\noindent\textit{Step 2. Estimate of the deficit.}
+Two slices in the same annulus undergo the same rotation, and all the
+other slices are full or empty. Hence we only have to consider pairs
+with one slice in each annulus.
+Writing the larger slice as a complement, the integrals involving
+the full circle cancel and the angular deficit becomes
+\[
+ I_\kappa(\one_{D_{0,m}},\one_{D_{\delta+\pi/2,m}})
+ -I_\kappa(\one_{D_{0,m}},\one_{D_{\pi/2,m}}).
+\]
+On both domains $|\cos(\alpha-\beta)|\leq\delta+\pi m=2\pi m$.
+Thus $|\kappa\cos(\alpha-\beta)|$ is bounded independently of $h$,
+since $|\kappa|=O_\rho(\log(1/h))$. Each integral is $O_\rho(m^2)$. Moreover $w_\rho=d_\rho^{-1}(qq')^\nu=O_\rho(h^{2\nu})$.
+Integrating over the two rectangles of area $h^2$ in
+\eqref{eq:disintegrated-bilinear} we get
+$\Delta_\rho(G_h)=O_\rho(h^{2+2\nu}m^2)$, as desired.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:planar-threshold}]
+By Lemma~\ref{lem:quartic} we have
+$\Delta_\rho(E_\varepsilon)/\Acal(E_\varepsilon)^p\to0$ if $p<4$.
+As the sets $E_\varepsilon$ are unconditional, this proves the second
+assertion of \textup{(ii)}, and also the first one for
+$|\rho|\leq1/\sqrt2$. For $|\rho|>1/\sqrt2$,
+by Lemma~\ref{lem:annuli}, for every $p<2/d_\rho$,
+\[
+ \frac{\Delta_\rho(G_h)}{\Acal(G_h)^p}
+ =O_{\rho,p}\bigl(h^{2/d_\rho-p}\log^{p-2}(1/h)\bigr)\to0.
+\]
+This concludes the proof of \textup{(ii)}. The last assertion of the
+theorem follows from \textup{(i)} and \textup{(ii)}, since $2/d_\rho>4$ precisely
+when $|\rho|>1/\sqrt2$.
+\end{proof}
+
+For $|\rho|>1/\sqrt2$, Proposition~\ref{prop:beyond} and \eqref{eq:annuli}
+show that the supremum of admissible logarithmic exponents in
+\eqref{eq:beyond} belongs to $[2,2\nu]$.
+
+\section{Gaussian perimeter and the role of the slices}\label{sec:consequences}
+
+\subsection{The localized perimeter inequality}
+Write $|D_\gamma f|$ for the variation measure with respect to $\gamma_n$,
+and normalize $P_\gamma(E)=\sqrt{2\pi}\,|D_\gamma\one_E|(\R^n)$.
+The following extends the localized inequality of \cite{BCJ} to
+half-turn symmetric sets.
+
+\begin{corollary}[Localized perimeter inequality]\label{cor:localized}
+Let $E$ be half-turn symmetric and of finite Gaussian perimeter.
+Then $P_\gamma(E^\star)\leq P_\gamma(E)$ and, for every Borel
+$B\subset(0,\infty)\times\R^{n-2}$,
+\[
+ |D_\gamma\one_{E^\star}|\bigl(\Phi(B\times\mathbb S^1)\bigr)
+ \leq |D_\gamma\one_E|\bigl(\Phi(B\times\mathbb S^1)\bigr).
+\]
+\end{corollary}
+
+\begin{proof}
+For $t>0$ the quantity
+\[
+ \NS_t(E)=\gamma_n(E)-F_{e^{-t}}(E)
+        =\tfrac12\|P_t\one_E-\one_E\|_{L^1(\gamma_n)}
+\]
+decreases under rearrangement by \eqref{eq:noise}. Let
+$c_t:=\sqrt{2/\pi}\,\arccos(e^{-t})$. By \cite[Theorem~3.2]{AMP} we have
+$2\NS_t(E)\leq c_t\,|D_\gamma\one_E|(\R^n)$ for every $t>0$ and
+$2\NS_t(E)/c_t\to|D_\gamma\one_E|(\R^n)$ as $t\downarrow0$. Moreover, a
+set satisfying a bound of this form for every $t>0$ has finite Gaussian
+perimeter. Applying this first to $E$ and then to $E^\star$ gives the
+global claim.
+
+For nonnegative $\psi\in C_c^1((0,\infty)\times\R^{n-2})$ put
+$\varphi(x,y)=\psi(|x|,y)$, extended by zero at $x=0$. Both $\varphi$
+and $|\nabla\varphi|$ are constant on each circle. In particular
+$\{\varphi\one_{E^\star}>s\}=\{\varphi\one_E>s\}^\star$ for $s>0$.
+Apply the global inequality to these superlevel sets and integrate.
+By coarea \cite[Theorem~3.40]{AFP} with the Gaussian density,
+\[
+ |D_\gamma(\varphi\one_{E^\star})|(\R^n)
+ \leq |D_\gamma(\varphi\one_E)|(\R^n).
+\]
+The product rule and mutual singularity of the two terms give
+\[
+ |D_\gamma(\varphi\one_E)|(\R^n)
+ =\int\varphi\dd|D_\gamma\one_E|+\int_E|\nabla\varphi|\dd\gamma_n.
+\]
+The last integral is unchanged for $E^\star$ by \eqref{eq:disintegration}.
+Canceling it proves the comparison against every such $\psi$ and hence
+the inequality for the push-forward measures on the base.
+\end{proof}
+
+In the plane the corollary provides, for every centrally symmetric set
+of finite Gaussian perimeter, an unconditional set with the same measure
+and no larger perimeter, namely $E^\star$. The existence of such a set
+was proved in \cite[Lemma~2.2]{Mil26} by reflecting a suitable quadrant.
+
+\subsection{Central symmetry in dimension three}\label{sec:central}
+With $X=(x_1,x_2,y)\in\R^3$ consider, as in the introduction,
+\[
+ E_c=\{y>c,\ x_1>0\}\cup\{y<-c,\ x_1<0\}.
+\]
+Each nonempty slice is a semicircle. Its position depends on the sign
+of $y$, whereas after rearrangement we have
+\[
+ E_c^\star=\{|y|>c,\ |x_1|>|x_2|\}.
+\]
+
+\begin{proposition}[Central symmetry is not sufficient]\label{prop:central}
+For every $c>0$ the set $E_c$ is centrally symmetric, and
+\begin{equation}\label{eq:central-reversal}
+ F_\rho(E_c^\star)<F_\rho(E_c)\qquad\text{for every }0<|\rho|<1.
+\end{equation}
+Moreover, $P_\gamma(E_c^\star)>P_\gamma(E_c)$.
+\end{proposition}
+
+By taking products with $\R^{n-3}$ we obtain the same conclusions in every
+dimension $n\geq3$.
+This does not contradict \cite[Lemma~2.3]{Mil26}, where for every
+centrally symmetric set in $\R^3$ an unconditional set with the same
+measure and no larger perimeter is obtained by a different construction.
+
+\begin{proof}
+Both sets are centrally symmetric, so that by \eqref{eq:sign} we may
+assume $0<\rho<1$. Denote by $Y,Y'$ the last coordinates of $X,Z$ and set
+$S=\{|Y|>c,\ |Y'|>c\}$. Let
+\[
+ \chi_0:=\mathbb E[\sgn Y\sgn Y'],\qquad
+ \chi_c:=\mathbb E[\sgn Y\sgn Y'\mid S].
+\]
+In $\{|y|>c\}$ the condition defining $E_c$ is that $x_1$ and $y$ have
+the same sign. For $E_c^\star$ the same condition is imposed on
+$(x_1+x_2)/\sqrt2$ and $(x_1-x_2)/\sqrt2$. Now the pairs of coordinates
+of $X,Z$ along orthogonal directions are independent copies of $(Y,Y')$.
+Using $\one_{\{ab>0\}}=(1+\sgn a\sgn b)/2$ for $ab\ne0$, by symmetry
+and independence we obtain
+\[
+ F_\rho(E_c)=\frac{\mathbb P(S)}4(1+\chi_0\chi_c),\qquad
+ F_\rho(E_c^\star)=\frac{\mathbb P(S)}4(1+\chi_0^2).
+\]
+Thus it suffices to show that conditioning on $S$ increases the
+correlation of the signs, i.e., $\chi_c>\chi_0>0$.
+
+Write $(Y,Y')=(r\cos\alpha,r\cos(\alpha-\vartheta))$, where
+$\vartheta=\arccos\rho\in(0,\pi/2)$ and $r\omega_\alpha$ is a standard
+planar Gaussian. Thus $\chi_0=1-2\vartheta/\pi$. For fixed $r>c$
+let $\ell=2\arccos(c/r)<\pi$. The angles with $Y>c$ form an arc
+of length $\ell$. Its intersections with the arcs $Y'>c$ and $Y'<-c$
+have lengths $(\ell-\vartheta)_+$ and $(\ell-\pi+\vartheta)_+$.
+The other two sign combinations follow by a half-turn. At radii
+where $S$ has positive angular measure the conditional mean of the
+sign product is therefore either $1$ or
+$(\pi-2\vartheta)/(2\ell-\pi)>\chi_0$. Averaging proves the claim.
+
+Finally, the interfaces at $y=\pm c$ contribute equally to both
+perimeters. In $\{|y|>c\}$ the single plane $x_1=0$ is replaced by
+the two planes $x_1=\pm x_2$, doubling this positive contribution.
+\end{proof}
+
+\smallskip\noindent\textit{Why circles?}
+The analogue of \eqref{eq:noise} for pairs of opposite caps fails
+even on unconditional cones. Fix $k\geq3$ and $0<|\rho|<1$. On
+$\mathbb S^{k-1}$ take an equatorial band of normalized area
+$1-\varepsilon$ and compare its cone with the cone over two opposite
+caps of the same total area. It suffices to compare the complements,
+since $F_\rho(C^c)=1-2\gamma_k(C)+F_\rho(C)$.
+
+The complements have angular area $\varepsilon$. As $\varepsilon\to0$
+their normalized angular laws converge respectively to the uniform
+law on two poles and the uniform law on the equator. For fixed radii
+$r,s>0$, dividing the angular integrals by $\varepsilon^2$ thus gives
+the limits
+\[
+ \cosh\kappa\quad\text{and}\quad
+ \mathbb E\cosh(\kappa\,\omega\cdot\omega'),\qquad
+ \kappa=|\rho|rs/d_\rho,
+\]
+where $\omega,\omega'$ are independent uniform points on the equator.
+The first limit is strictly larger since $|\omega\cdot\omega'|<1$
+almost surely. Including the radial densities, the normalized integrands
+are bounded by $C_{k,\rho}(rs)^{k-1}
+\exp(-(r^2+s^2)/(2(1+|\rho|)))$ by \eqref{eq:joint}.
+Dominated convergence gives the strict reverse of the proposed double-cap inequality for all
+sufficiently small $\varepsilon$.
+
+\raggedbottom
+\begin{thebibliography}{99}
+
+\bibitem{AFP}
+L.~Ambrosio, N.~Fusco, and D.~Pallara,
+\emph{Functions of Bounded Variation and Free Discontinuity Problems},
+Oxford Mathematical Monographs, Oxford University Press, Oxford, 2000.
+
+\bibitem{AMP}
+L.~Ambrosio, M.~Miranda Jr., and D.~Pallara,
+\emph{Some fine properties of BV functions on Wiener spaces},
+Anal.\ Geom.\ Metr.\ Spaces \textbf{3} (2015), no.~1, 212--230.
+
+\bibitem{Bae19}
+A.~Baernstein II,
+\emph{Symmetrization in Analysis}, with D.~Drasin and R.~S.~Laugesen,
+New Mathematical Monographs \textbf{36}, Cambridge University Press,
+Cambridge, 2019.
+
+\bibitem{BT}
+A.~Baernstein II and B.~A.~Taylor,
+\emph{Spherical rearrangements, subharmonic functions, and
+$*$-functions in $n$-space},
+Duke Math.\ J.\ \textbf{43} (1976), no.~2, 245--268.
+
+\bibitem{BBJ17}
+M.~Barchiesi, A.~Brancolini, and V.~Julin,
+\emph{Sharp dimension free quantitative estimates for the Gaussian
+isoperimetric inequality},
+Ann.\ Probab.\ \textbf{45} (2017), no.~2, 668--697.
+
+\bibitem{BCJ}
+M.~Barchiesi, F.~Cagnetti, and V.~Julin,
+\emph{Double-arc rearrangement and the symmetric isoperimetric
+problem in Gauss space},
+preprint, \href{https://arxiv.org/abs/2610.15133}{arXiv:2610.15133}, 2026.
+
+\bibitem{BJ20}
+M.~Barchiesi and V.~Julin,
+\emph{Symmetry of minimizers of a Gaussian isoperimetric problem},
+Probab.\ Theory Related Fields \textbf{177} (2020), no.~1--2, 217--256.
+
+\bibitem{Ba01}
+F.~Barthe,
+\emph{An isoperimetric result for the Gaussian measure and
+unconditional sets},
+Bull.\ London Math.\ Soc.\ \textbf{33} (2001), no.~4, 408--416.
+
+\bibitem{Bon29}
+T.~Bonnesen,
+\emph{Les probl\`emes des isop\'erim\`etres et des is\'epiphanes},
+Gauthier-Villars, Paris, 1929.
+
+\bibitem{Bo75}
+C.~Borell,
+\emph{The Brunn--Minkowski inequality in Gauss space},
+Invent.\ Math.\ \textbf{30} (1975), no.~2, 207--216.
+
+\bibitem{Bo85}
+C.~Borell,
+\emph{Geometric bounds on the Ornstein--Uhlenbeck velocity process},
+Z.\ Wahrsch.\ Verw.\ Gebiete \textbf{70} (1985), no.~1, 1--13.
+
+\bibitem{CCM25}
+X.~Cabr\'e, G.~Csat\'o, and A.~Mas,
+\emph{Periodic solutions to integro-differential equations: variational
+formulation, symmetry, and regularity},
+Comm.\ Partial Differential Equations \textbf{50} (2025), no.~1--2,
+162--210.
+
+\bibitem{CR11}
+A.~Chakrabarti and O.~Regev,
+\emph{An optimal lower bound on the communication complexity of
+gap-Hamming-distance},
+in: STOC'11---Proceedings of the 43rd ACM Symposium on Theory of
+Computing, ACM, New York, 2011, 51--60.
+
+\bibitem{CI22}
+M.~Christ and M.~Iliopoulou,
+\emph{Inequalities of Riesz--Sobolev type for compact connected abelian
+groups},
+Amer.\ J.\ Math.\ \textbf{144} (2022), no.~5, 1367--1435.
+
+\bibitem{CFMP11}
+A.~Cianchi, N.~Fusco, F.~Maggi, and A.~Pratelli,
+\emph{On the isoperimetric deficit in Gauss space},
+Amer.\ J.\ Math.\ \textbf{133} (2011), no.~1, 131--186.
+
+\bibitem{CL13}
+M.~Cicalese and G.~P.~Leonardi,
+\emph{Best constants for the isoperimetric inequality in quantitative
+form},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{15} (2013), no.~3, 1101--1129.
+
+\bibitem{Eh83}
+A.~Ehrhard,
+\emph{Sym\'etrisation dans l'espace de Gauss},
+Math.\ Scand.\ \textbf{53} (1983), no.~2, 281--301.
+
+\bibitem{El15}
+R.~Eldan,
+\emph{A two-sided estimate for the Gaussian noise stability deficit},
+Invent.\ Math.\ \textbf{201} (2015), no.~2, 561--624.
+
+\bibitem{FMP14}
+A.~Figalli, F.~Maggi, and A.~Pratelli,
+\emph{A geometric approach to correlation inequalities in the plane},
+Ann.\ Inst.\ Henri Poincar\'e Probab.\ Stat.\ \textbf{50} (2014), no.~1,
+1--14.
+
+\bibitem{FHH14}
+Y.~Filmus, H.~Hatami, S.~Heilman, E.~Mossel, R.~O'Donnell, S.~Sachdeva,
+A.~Wan, and K.~Wimmer,
+\emph{Real analysis in computer science: a collection of open problems},
+Simons Institute, Berkeley, 2014, available
+\href{https://simons.berkeley.edu/sites/default/files/openprobsmerged.pdf}{online}.
+
+\bibitem{FL76}
+R.~Friedberg and J.~M.~Luttinger,
+\emph{Rearrangement inequality for periodic functions},
+Arch.\ Rational Mech.\ Anal.\ \textbf{61} (1976), no.~1, 35--44.
+
+\bibitem{Gam26}
+C.~Gambicchia,
+\emph{The double spherical cap rearrangement of planar sets},
+Rend.\ Sem.\ Mat.\ Univ.\ Padova, published online first (2026),
+\href{https://doi.org/10.4171/RSMUP/196}{doi:10.4171/RSMUP/196},
+\href{https://arxiv.org/abs/2509.13889}{arXiv:2509.13889}.
+
+\bibitem{HeilmanNoise}
+S.~Heilman,
+\emph{Low correlation noise stability of symmetric sets},
+J.\ Theoret.\ Probab.\ \textbf{34} (2021), no.~4, 2192--2240.
+
+\bibitem{He21a}
+S.~Heilman,
+\emph{Symmetric convex sets with minimal Gaussian surface area},
+Amer.\ J.\ Math.\ \textbf{143} (2021), no.~1, 53--94.
+
+\bibitem{He22}
+S.~Heilman,
+\emph{Convex cylinders and the symmetric Gaussian isoperimetric
+problem},
+preprint, \href{https://arxiv.org/abs/2204.12003}{arXiv:2204.12003}, 2022.
+
+\bibitem{He23}
+S.~Heilman,
+\emph{Three candidate plurality is stablest for correlations at most
+$1/10$},
+preprint, \href{https://arxiv.org/abs/2306.03312}{arXiv:2306.03312}, 2023.
+
+\bibitem{HT21}
+S.~Heilman and A.~Tarter,
+\emph{Three candidate plurality is stablest for small correlations},
+Forum Math.\ Sigma \textbf{9} (2021), Paper No.~e65.
+
+\bibitem{IM12}
+M.~Isaksson and E.~Mossel,
+\emph{Maximally stable Gaussian partitions with discrete
+applications},
+Israel J.\ Math.\ \textbf{189} (2012), no.~1, 347--396.
+
+\bibitem{LM19}
+D.~A.~La~Manna,
+\emph{Local minimality of the ball for the Gaussian perimeter},
+Adv.\ Calc.\ Var.\ \textbf{12} (2019), no.~2, 193--210.
+
+\bibitem{Led96}
+M.~Ledoux,
+\emph{Isoperimetry and Gaussian analysis},
+in: Lectures on Probability Theory and Statistics (Saint-Flour, 1994),
+Lecture Notes in Math.\ \textbf{1648}, Springer, Berlin, 1996,
+165--294.
+
+\bibitem{Mil26}
+E.~Milman,
+\emph{The symmetric Gaussian isoperimetric problem in the plane},
+preprint, \href{https://arxiv.org/abs/2611.12456}{arXiv:2611.12456}, 2026.
+
+\bibitem{MN15b}
+E.~Mossel and J.~Neeman,
+\emph{Robust dimension free isoperimetry in Gaussian space},
+Ann.\ Probab.\ \textbf{43} (2015), no.~3, 971--991.
+
+\bibitem{MN15a}
+E.~Mossel and J.~Neeman,
+\emph{Robust optimality of Gaussian noise stability},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{17} (2015), no.~2, 433--482.
+
+\bibitem{MOO10}
+E.~Mossel, R.~O'Donnell, and K.~Oleszkiewicz,
+\emph{Noise stability of functions with low influences: invariance and
+optimality},
+Ann.\ of Math.\ (2) \textbf{171} (2010), no.~1, 295--341.
+
+\bibitem{OD14}
+R.~O'Donnell,
+\emph{Analysis of Boolean Functions},
+Cambridge University Press, New York, 2014.
+
+\bibitem{ONeill}
+K.~W.~O'Neill,
+\emph{Multilinear and Sharpened Inequalities},
+Ph.D.\ thesis, University of California, Berkeley, 2019.
+
+\bibitem{ST74}
+V.~N.~Sudakov and B.~S.~Tsirel'son,
+\emph{Extremal properties of half-spaces for spherically invariant
+measures},
+Zap.\ Nauchn.\ Sem.\ Leningrad.\ Otdel.\ Mat.\ Inst.\ Steklov.\ (LOMI)
+\textbf{41} (1974), 14--24 (in Russian); English transl.\ in
+J.\ Soviet Math.\ \textbf{9} (1978), 9--18.
+
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1165 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage{xcolor,url,microtype}
+\definecolor{navy}{RGB}{20,56,82}
+\definecolor{deepteal}{RGB}{0,96,98}
+\definecolor{okgreen}{RGB}{0,110,50}
+\definecolor{partamber}{RGB}{161,92,0}
+\definecolor{nored}{RGB}{155,32,28}
+\usepackage[colorlinks=true,linkcolor=deepteal,urlcolor=deepteal,
+ bookmarksopen=true,bookmarksopenlevel=1]{hyperref}
+\hypersetup{
+ pdftitle={Lean formalisation of Gaussian noise stability under double-arc rearrangement},
+ pdfsubject={Guide to the main statements, hypotheses and proofs in Lean 4},
+ pdfkeywords={Gaussian noise stability, double-arc rearrangement, Lean 4, rigidity, sharp exponent}}
+\def\UrlBreaks{\do\_\do\.\do\/}
+\newcommand{\lean}{\path}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\T}{\mathbb T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\sd}{\mathbin{\triangle}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\ga}{\gamma_n}
+\newcommand{\usesA}{\hyperref[sec:premise]{\textbf{\textcolor{partamber}{From A}}}}
+\newcommand{\proved}{\textcolor{okgreen}{\textbf{Proved}}}
+\newcommand{\partly}{\textcolor{partamber}{\textbf{In~part}}}
+\newcommand{\outside}{\textcolor{nored}{\textbf{Outside scope}}}
+\newcommand{\topic}[1]{\par\textbf{\textcolor{navy}{#1}}\enspace}
+\newcommand{\route}[2]{\hyperref[#1]{#2} & \pageref{#1}\\[2pt]}
+\newcommand{\where}[1]{\hyperref[#1]{p.~\pageref*{#1}}}
+\newcommand{\entry}[1]{{\small\lean{#1}}}
+\newcommand{\guide}[1]{\par\smallskip{\large\bfseries\color{navy}#1\par}\nobreak}
+\newcommand{\script}[1]{{\small\ttfamily #1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\comparison}[3]{\par\smallskip\textbf{\textcolor{navy}{#1}}\par
+  \nopagebreak\noindent{\small\begin{tabular}{@{}L{.41\linewidth}@{\hspace{.045\linewidth}}L{.545\linewidth}@{}}
+  \toprule
+  \textit{Paper} & \textit{Lean formalisation}\\[2pt]
+  #2 & #3\\
+  \bottomrule
+  \end{tabular}}\par}
+\renewcommand{\thesection}{\Roman{section}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\pdfbookmark[1]{Guide to the formalisation}{guide}
+
+{\large\sffamily\bfseries\color{deepteal} LEAN 4 \quad / \quad FORMALISATION REPORT\par}
+\vspace{7pt}
+{\LARGE\bfseries\color{navy}Gaussian noise stability\\[3pt]
+under double-arc rearrangement\par}
+\vspace{3pt}
+{\large A guide to the Lean formalisation of M.~Barchiesi's paper\par}
+{\small Theorem and equation numbers refer to the manuscript of 29 December 2026.\par}
+\medskip
+{\color{navy}\hrule height 0.8pt}
+\medskip
+
+Replace each circular slice of a set by two opposite arcs of the same
+total length and align all the arcs on a common axis. Under Theorem~A,
+this rearrangement cannot decrease Gaussian noise stability for a
+half-turn symmetric set and $0<|\rho|<1$. Equality holds precisely
+when one rotation recovers the original set up to a Gaussian null set.
+
+\topic{Main results.}
+The declaration \lean{NoiseStability.main_goal} collects the eight
+statements of Theorems~1.1--1.4. They cover the comparison for functions
+and sets, the equality case, planar maximizers at prescribed mass and
+the sharp planar stability exponent
+\[
+  p_\rho=\max\{4,\,2/(1-\rho^2)\}.
+\]
+
+\topic{Which results require Theorem A?}
+The library takes the circular Riesz inequality as an explicit
+hypothesis, \lean{CircleRiesz}. Six main statements use it, including
+the lower bound for the stability deficit. The two sharpness results
+in Theorem~1.4(ii) hold independently of this hypothesis.
+
+\topic{Scope.}
+The library also gives local estimates in every dimension $n\ge2$ and
+bounds on the logarithmic exponent in the plane. For Gaussian perimeter,
+it covers noise sensitivity and localization by weights on the base.
+The passage to Gaussian variation lies outside the formalisation.
+
+\guide{Reading guide}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\toprule Topic & Page\\ \midrule
+\route{sec:setting}{Gaussian noise, circular slices and the common axis}
+\route{sec:main}{The eight main statements and their Lean names}
+\route{sec:premise}{Theorem A and its two applications}
+\route{sec:coverage}{Supporting results, partial results and omissions}
+\route{sec:comparison}{How the formal proofs compare with the paper}
+\route{sec:pairing}{Theorem 1.1. The bilinear inequality}
+\route{sec:rigidity}{Theorem 1.2. Rigidity and the extension to two sets}
+\route{sec:max}{Theorem 1.3. Maximizers in the plane}
+\route{sec:local}{Local stability estimates in arbitrary dimension}
+\route{sec:global}{Theorem 1.4(i). The global estimate in the plane}
+\route{sec:examples}{Theorem 1.4(ii). Sharpness at a prescribed mass}
+\route{sec:annuli}{Adjacent annuli and logarithmic exponents}
+\route{sec:energy}{Noise sensitivity, localization and Gaussian perimeter}
+\route{sec:conventions}{Conventions, distributions and references for Theorem A}
+\route{sec:files}{Where to find a result in the Lean package}
+\route{sec:checks}{How to inspect the statements and check the proofs}
+\route{sec:credits}{AI contributions to the Lean formalisation}
+\bottomrule
+\end{tabular*}
+
+\clearpage
+\section{The mathematical setting}\label{sec:setting}
+The symbols below follow the paper. The corresponding Lean declarations
+belong to the namespace \lean{NoiseStability}.
+
+\subsection*{Gaussian noise}
+Let $n=k+2$. Write $X=(x,y)\in\R^2\times\R^k$ and let $X,W$ be
+independent standard Gaussian vectors. Set $d_\rho=1-\rho^2$ and
+$Z=\rho X+\sqrt{d_\rho}\,W$. For $|\rho|<1$ put
+\[
+ T_\rho g(X)=\int g(\rho X+\sqrt{d_\rho}\,w)\dd\gamma_n(w),\qquad
+ \B_\rho(f,g)=\mathbb E[f(X)g(Z)].
+\]
+Thus $F_\rho(E)=\B_\rho(\one_E,\one_E)$ is the probability that both
+vectors lie in $E$. The definitions are \lean{noiseOp}, \lean{bilin} and
+\lean{noiseStab}. The main theorems take $0<|\rho|<1$.
+
+\topic{The model in Lean.}
+\texttt{Space k} is the product of the complex plane with $k$ real
+coordinates. The definitions \lean{normSq} and \lean{dot} give the Euclidean
+squared norm and scalar product in the Gaussian density. The measure
+\texttt{stdGauss k} is the product of the standard planar Gaussian and
+$k$ standard one-dimensional Gaussians. Taking $k=0$ gives the plane.
+
+\subsection*{The double arcs}
+For $u=(r,y)$, $r>0$, set $\omega_\alpha=(\cos\alpha,\sin\alpha)$.
+With $\T=\R/(2\pi\mathbb Z)$ and $\dd\sigma=\dd\alpha/(2\pi)$, write
+\[
+ A_u=\{\alpha:(r\omega_\alpha,y)\in E\},\qquad
+ m_u=\sigma(A_u),\qquad
+ \dd\eta(u)=r e^{-r^2/2}\dd r\dd\gamma_k(y).
+\]
+The condition $f(-x,y)=f(x,y)$ almost everywhere is \lean{AntipodalSymm}.
+For indicators it makes almost every $A_u$ invariant under a half-turn
+up to a null set. In dimension two this is central symmetry. In higher
+dimensions central inversion would also change $y$. A planar set is
+\emph{unconditional} if it is invariant under reflection in each
+coordinate axis. See \where{sec:conventions} for the conventions on
+representatives.
+
+The double arc $D_{\theta,m}$ consists of the angles satisfying
+$\arccos|\cos(\alpha-\theta)|<\pi m/2$. Its two arcs each have length
+$\pi m$. The slice of $E^\star$ is $D_{0,m_u}$. Lean's \lean{starSet} uses
+one quarter of the original angular length as the half-width of each arc.
+The function \lean{starFn} integrates the indicators of rearranged superlevel
+sets over positive levels.
+
+\topic{Deficit and asymmetry.}
+With $R_\theta$ rotating the first two coordinates, define
+\[
+ \Delta_\rho(E)=F_\rho(E^\star)-F_\rho(E),\qquad
+ \A(E)=\inf_{\theta\in\R}\gamma_n(E\sd R_\theta E^\star).
+\]
+The definition \lean{deficit} works in all dimensions. The project uses
+\lean{asymmetry} in the plane and \lean{localAsymmetry} over a specified
+region of the base in every dimension.
+
+\clearpage
+\section{The eight main statements}\label{sec:main}
+In the table, \usesA{} means that the proof takes \lean{CircleRiesz} as a
+hypothesis. \proved{} means that the stated conclusion needs no external
+mathematical premise beyond its ordinary hypotheses. The names identify
+the proofs. The corresponding propositions are in \lean{Statements.lean}.
+
+Take $0<|\rho|<1$. In Theorems~1.1 and 1.2 functions and sets have
+half-turn symmetry. Theorems~1.3 and 1.4 concern the plane. Write
+\[
+ p_\rho=\max\{4,2/d_\rho\},\qquad
+ d_\rho=1-\rho^2,\qquad 0<M<1 .
+\]
+\begingroup\small
+\begin{tabular}{@{}L{.11\linewidth}@{\hspace{.025\linewidth}}L{.69\linewidth}@{\hspace{.025\linewidth}}L{.15\linewidth}@{}}
+\toprule
+Paper & Mathematical statement and Lean proof & Status\\
+\midrule
+1.1 & For nonnegative $f,g\in L^2(\ga)$,
+$\B_\rho(f,g)\leq\B_\rho(f^\star,g^\star)$.
+\newline\entry{theorem_1_1_bilinear} & \usesA\\\addlinespace[8pt]
+1.1 & The inequality holds for the indicators of $E,H$, with the
+rearranged sets on the right. In particular $F_\rho(E)\le F_\rho(E^\star)$.
+\newline\entry{theorem_1_1_sets} & \usesA\\\addlinespace[8pt]
+1.2 & $F_\rho(E)=F_\rho(E^\star)$ if and only if $E=R_\theta E^\star$
+modulo Gaussian null sets for some $\theta$.
+\newline\entry{theorem_1_2} & \usesA\\\addlinespace[8pt]
+1.3 & At each mass $M$ there is a common maximizer of $F_\rho$ for the
+centrally symmetric and unconditional classes. Every central maximizer agrees
+almost everywhere with a rotation of its own rearrangement.
+\newline\entry{theorem_1_3} & \usesA\\\addlinespace[8pt]
+1.4(i) & There is $c_\rho>0$ such that
+$\Delta_\rho(E)\ge c_\rho\A(E)^{p_\rho}$ for every centrally symmetric $E$.
+\newline\entry{theorem_1_4_lower} & \usesA\\\addlinespace[8pt]
+1.4(ii) & At each mass $M$, no positive constant works for all centrally
+symmetric sets if $p<p_\rho$.
+\newline\entry{theorem_1_4_sharp} & \proved\\\addlinespace[8pt]
+1.4(ii) & At each mass $M$, no positive constant works for all
+unconditional sets if $p<4$.
+\newline\entry{theorem_1_4_unconditional} & \proved\\\addlinespace[8pt]
+1.4 & A single positive constant gives the quartic estimate for all
+centrally symmetric sets if and only if $|\rho|\le 1/\sqrt2$.
+\newline\entry{quartic_threshold} & \usesA\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\topic{The order of the quantifiers.}
+The lower bound supplies one constant before the choice of $E$, so it
+works at every mass. For sharpness one first fixes $\rho,M,p$. Even
+a constant depending on all three cannot work below the given exponent.
+
+\topic{An example at $\rho=-4/5$.}
+Here $p_\rho=50/9$. Even at mass $1/2$, the powers $4$ and $5$ both
+fail for centrally symmetric sets. For unconditional sets, Theorem~1.4(ii)
+excludes all $p<4$. The additional result \lean{unconditional_sharp}
+excludes every $0<p<43/9$ at this correlation. See \where{sec:annuli}
+for the distinction between the two classes.
+
+\clearpage
+\section{Theorem A and its two applications}\label{sec:premise}
+
+The only external mathematical premise is the circular rearrangement
+inequality, equation~(3.1). The declaration \lean{CircleRiesz} defines
+a proposition. Each proof that needs it takes a proof of this proposition
+as an argument, usually named \lean{hR}.
+
+\subsection*{The precise hypothesis}
+Let $a,b$ be nonnegative $2\pi$-periodic functions integrable on
+$J=(-\pi,\pi]$. Let $h:\R\to\R$ be measurable, nonnegative and
+nondecreasing on $[-1,1]$. Write $a^\#$ and $b^\#$ for their symmetric
+decreasing rearrangements on the circle, centred at zero. The premise is
+\[
+ \int_J\!\int_J a(q)b(p)h(\cos(q-p))\dd p\dd q
+ \ \le\
+ \int_J\!\int_J a^\#(q)b^\#(p)h(\cos(q-p))\dd p\dd q .
+\]
+In \lean{symmDecr}, the distance to the centre is $\arccos(\cos q)$.
+For a layer of length $\ell$, the centred arc has half-width $\ell/2$.
+The factor $\ell/4$ appears only on returning to the double arcs.
+
+\topic{Comparison with the cited result.}
+The periodic rearrangement inequality in
+\href{https://arxiv.org/pdf/2404.06462\#page=21}{Cabr\'e, Csat\'o and Mas, Theorem~4.1, p.~21}
+applies with $g(t)=h(\cos t)$. This kernel is even, $2\pi$-periodic and
+nonincreasing on $(0,\pi)$. It is bounded by $h(1)$. The two variables
+are integrated over one period, so normalising both measures multiplies
+both sides by $(2\pi)^{-2}$. Changing which endpoint is included has no
+effect. Integrability permits us to choose measurable representatives
+for the two inputs. The comparison uses only the inequality in that
+theorem. The Lean proof derives rigidity from moments. See \where{sec:conventions}
+for the references.
+
+\subsection*{Which kernels are rearranged?}
+For a pair of radii $r,s>0$, set $\kappa=\rho rs/d_\rho$. The file
+\lean{Angular/AngularIneq.lean} contains one comparison argument for
+two kernels on the doubled circle.
+\[
+ h_\kappa(w)=\cosh\!\left(\kappa\sqrt{(1+w)/2}\right),\qquad
+ G_\kappa(w)=h_\kappa(w)-1-\frac{\kappa^2}{4}(1+w).
+\]
+\begin{itemize}
+\item Using $h_\kappa$ gives Lemma~3.1 and the bilinear inequality.
+\item Using $G_\kappa$ leaves the affine term available for the moment
+estimate in Lemma~4.2. This yields the common axis and the lower bounds.
+\end{itemize}
+
+\topic{Why the distinction matters.}
+The implication from a common rotation to equality follows from
+rotation invariance alone. Likewise, counterexamples use upper bounds
+on the gain. They do not need either application of Theorem~A.
+
+\clearpage
+\section{Supporting results and scope}\label{sec:coverage}
+The labels \usesA{} and \proved{} are defined on \where{sec:main}.
+Rows marked \partly{} specify the conclusions covered by Lean.
+Here $\nu=\rho^2/(1-\rho^2)$.
+
+\begingroup\small
+\begin{tabular}{@{}L{.17\linewidth}@{\hspace{.025\linewidth}}L{.62\linewidth}@{\hspace{.025\linewidth}}L{.16\linewidth}@{}}
+\toprule
+Paper & Result available in Lean & Status\\ \midrule
+(1.7) & Changing the sign of the correlation for centrally symmetric
+sets in any dimension. \entry{noiseStab_neg_of_central} & \proved\\\addlinespace[6pt]
+\S2 & Every measurable set keeps its Gaussian measure. Under the
+function hypotheses of 1.1 the whole distribution is preserved.
+\newline\entry{stdGauss_starSet}, \entry{starFn_identDistrib} & \proved\\\addlinespace[6pt]
+Lemma 3.1 & Angular comparison for either sign of $\kappa$.
+\newline\entry{Ikap_le_Ikap_starAng} & \usesA\\\addlinespace[6pt]
+Lemma 4.1 & Angular bathtub inequality and the equality case at a
+nontrivial mass. \entry{bathtub_quant}, \entry{norm_zeta_le_tau},
+\entry{symmDiff_dblArc_null_of_re_zeta_eq} & \proved\\\addlinespace[6pt]
+Lemmas 4.2, 4.3 & Angular deficit and its integrated form for two sets.
+\newline\entry{angular_deficit}, \entry{global_deficit} & \usesA\\\addlinespace[6pt]
+(5.3) & Both local estimates with $\lambda=\inf_{U\times U}\Lambda_\rho$.
+\newline\entry{localized_quartic}, \entry{localized_quadratic} & \usesA\\\addlinespace[6pt]
+(5.8), (5.9) & Explicit quartic constant and Proposition 5.1.
+\newline\entry{quartic_lower_bound}, \entry{beyond_log_lower_bound} & \usesA\\\addlinespace[6pt]
+Lemma 6.1 & Exact asymmetry and upper bound of order $\varepsilon^8$.
+The limiting ratio is omitted. \entry{exists_family_origin} & \partly\\\addlinespace[6pt]
+Lemma 6.2 & Both estimates of (6.5). Neither example includes the
+perimeter assertion. \entry{exists_family_log_annuli} & \partly\\\addlinespace[6pt]
+End of \S6.2 & The logarithmic exponent is at most $2\nu$ even at fixed mass.
+\newline\entry{log_power_necessary} & \proved\\\addlinespace[6pt]
+End of \S6.2 & For $1/\sqrt2<|\rho|<1$ the global supremum of admissible logarithmic exponents lies in $[2,2\nu]$.
+\newline\entry{log_power_sup_bounds} & \usesA\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\guide{Scope of the remaining arguments}
+\begingroup\small
+\begin{tabular}{@{}L{.17\linewidth}@{\hspace{.025\linewidth}}L{.62\linewidth}@{\hspace{.025\linewidth}}L{.16\linewidth}@{}}
+\toprule Paper & Scope & Status\\ \midrule
+\S4.4 & Existence in the plane is included in Theorem 1.3. The general
+dimension and choice of coordinate axes are omitted. & \partly\\\addlinespace[5pt]
+Corollary 7.1 & Noise sensitivity comparison from A. Superlevel and
+base integral identities without A. The variation and coarea arguments
+are omitted. & \partly\\\addlinespace[5pt]
+Proposition 7.2 & The three-dimensional reversal for centrally symmetric
+sets and the corresponding perimeter comparison. & \outside\\\addlinespace[5pt]
+End of \S7.2 & Cones over equatorial bands and pairs of opposite caps
+in higher dimensions. & \outside\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\clearpage
+\section{How the formal proofs compare with the paper}\label{sec:comparison}
+The two columns show how the same conclusion can follow from different
+arguments. For Lemmas~6.1 and 6.2, the scope table on \where{sec:coverage}
+specifies which parts of each statement are formalised.
+
+\comparison{Lemma 4.2. Monotonicity of the remainder}
+{Expand the hyperbolic cosine. After removing the affine part,
+all the remaining terms have nonnegative coefficients in powers of $1+w$.}
+{Set $x=|\kappa|\sqrt{(1+w)/2}$. The function
+$\cosh x-1-x^2/2$ starts at zero and has derivative $\sinh x-x\ge0$
+on $[0,\infty)$. Compose with the increasing argument.
+See \entry{Gker_monotoneOn}.}
+
+\comparison{Theorem 1.2. The common axis}
+{Choose a typical nontrivial slice in the equality case. Transfer its
+phase to almost every other slice using the diagonal deficit.}
+{Prove an integrated deficit for pairs of sets, then specialize to
+$E=H$. The diagonal proof follows the typical-slice argument directly.
+A separate theorem treats equality for pairs.}
+
+\comparison{Theorem 1.3. Existence of a maximizer}
+{Use the spectral compactness of the Ornstein--Uhlenbeck operator
+and strict convexity to select an extreme point of a relaxed problem
+for unconditional functions in dimension $n$.}
+{Start with exactly even indicators in the plane. Extract a limit
+of their smoothed functions and solve a linear maximization problem.
+A radial cut through a level set gives the required mass.
+See \where{sec:max}.}
+
+\comparison{Proposition 5.1. The logarithm above the threshold}
+{For $a=\A(E)>0$ retain $a/4\le q\le 1-a/4$.
+Bound the weight on this interval by inspecting the endpoints.}
+{Retain $q\ge a/2$. A logarithmic inequality compares the two weights
+on the retained set. This gives the same power and squared
+logarithm with a different positive constant $c_\rho$.}
+
+\comparison{Lemma 6.1. The example near the origin}
+{Compute the exact asymmetry and expand the deficit to obtain a
+positive limit of the quartic ratio.}
+{Prove the exact asymmetry by integrating the slice distance for
+every axis. Bound the deficit from above by a multiple of
+$\varepsilon^8$, which suffices for sharpness.}
+
+\comparison{Lemma 6.2. Adjacent annuli}
+{Use the shrinking tilt $\pi/\log(1/h)$ both to exclude smaller powers
+and to bound the possible logarithmic exponents.}
+{For sharpness of the power alone, fix the tilt after choosing the
+candidate exponent. For the logarithmic bound use the shrinking tilt
+and retain the factor $1/\log^2(1/h)$ as in the paper.}
+
+\clearpage
+\section{The bilinear inequality}\label{sec:pairing}
+
+\subsection*{From Gaussian space to circles}
+Let $f,g$ satisfy the assumptions of Theorem~1.1 and $0<|\rho|<1$.
+The definition of $\B_\rho$ uses the two independent inputs $X,W$.
+For the proof it is more convenient to integrate over $X,Z$. Relative
+to $\ga\otimes\ga$, the density of this pair is
+\[
+ d_\rho^{-n/2}\exp\!\left(
+ -\frac{\rho^2(|X|^2+|Z|^2)-2\rho X\cdot Z}{2d_\rho}\right).
+\]
+The change of variables in \lean{lintegral_mehler} proves this formula
+for nonnegative integrands. Polar coordinates in the two distinguished
+planes give $X\cdot Z=rs\cos(\alpha-\beta)+y\cdot z$. For $u=(r,y)$
+and $v=(s,z)$ the angular factor is $e^{\kappa\cos(\alpha-\beta)}$.
+The remaining factor is the positive weight $w_\rho(u,v)$ of (3.6).
+
+For the angular slices $a,b$ write
+\[
+ I_\kappa(a,b)=\int_{\T^2} a(\alpha)b(\beta)
+ e^{\kappa\cos(\alpha-\beta)}\dd\sigma(\alpha)\dd\sigma(\beta).
+\]
+Now \lean{bilinENN_eq_slices} gives the extended form of (3.7),
+\[
+ \B_\rho(f,g)=\iint w_\rho(u,v)\,I_{\rho rs/d_\rho}(f_u,g_v)
+                  \dd\eta(u)\dd\eta(v).
+\]
+The extended integral permits Tonelli's theorem before finiteness is
+known. The marginal identity \lean{lintegral_noise_marginal} and the
+$L^2$ assumptions give finiteness in \lean{bilinENN_lt_top}.
+The bridge to the real-valued pairing is \lean{bilin_eq_toReal}.
+
+\subsection*{Why the sign of the correlation causes no difficulty}
+Translating $\alpha$ by $\pi$ preserves $a$ almost everywhere and
+changes the sign of the cosine. Averaging the two integrals replaces
+the exponential by $\cosh(\kappa\cos(\alpha-\beta))$. Now
+\[
+ \cosh(\kappa\cos t)=h_\kappa(\cos 2t).
+\]
+Read $\bar a(q)=a(q/2)$ on a period and extend it periodically.
+The change of angle and the identity $a^\star(\alpha)=\bar a^\#(2\alpha)$
+reduce the comparison to Theorem~A. The declarations
+\lean{Ikap_eq_cosh}, \lean{Ikap_eq_dbl} and \lean{starAng_eq_symmDecr_dbl}
+implement these steps.
+
+\topic{Integration.}
+Almost every pair of slices satisfies the hypotheses of
+\lean{Ikap_le_Ikap_starAng}. Integrate with the positive weight and
+use \lean{memLp_starFn} for the rearranged functions. For indicators,
+\lean{starFn_charFn} identifies the two rearrangements. This proves all
+three inequalities in Theorem~1.1.
+
+\topic{A second sign identity.}
+For a centrally symmetric set, (1.7) gives $F_{-\rho}(E)=F_\rho(E)$.
+The proof of \lean{noiseStab_neg_of_central} reflects the entire
+first input $X$. Its law is unchanged and $\one_E(-X)=\one_E(X)$
+almost surely. This works in all dimensions for $|\rho|<1$ without A.
+
+\clearpage
+\section{Rigidity and equality for two sets}\label{sec:rigidity}
+
+\topic{One slice.}
+Write $\zeta(A)=\int_A e^{2i\alpha}\dd\sigma$ and
+$\tau(m)=\sin(\pi m)/\pi$. Then
+$\zeta(D_{\theta,m})=e^{2i\theta}\tau(m)$ by \lean{zeta_dblArc}.
+For $m=\sigma(A)$ and $b=\sigma(A\sd D_{\theta,m})$, Lemma~4.1 gives
+\[
+ \tau(m)-\re(e^{-2i\theta}\zeta(A))
+ \ \ge\ 2\tau(m)\bigl(1-\cos(\pi b/2)\bigr)
+ \ \ge\ 2\tau(m)b^2 .
+\]
+The first estimate is \lean{bathtub_quant}. The least loss comes from
+removing mass next to the arc endpoints and adding the same amount
+immediately outside. The second estimate is \lean{sq_le_one_sub_cos}.
+For $0<m<1$ equality of the projected moment with $\tau(m)$ forces
+$b=0$. No symmetry of $A$ is needed for this step.
+
+\topic{Pairs of slices.}
+Lean extends the diagonal bound in Lemma~4.3 to two half-turn symmetric
+sets $E,H$ for $0<|\rho|<1$.
+Put $\zeta^E_u=\zeta(A_u^E)$ and $\tau^E_u=\tau(m^E_u)$. The deficit
+in the moment comparison is
+\[
+ D_{E,H}(u,v)=\tau^E_u\tau^H_v-
+                 \re(\zeta^E_u\overline{\zeta^H_v})\ge0 .
+\]
+After applying Theorem~A to the remainder $G_\kappa$, the affine
+term gives $\kappa^2D_{E,H}/4$ as a lower bound for the angular gain.
+Multiplying by $w_\rho$ and integrating yields
+\[
+ \B_\rho(\one_{E^\star},\one_{H^\star})-\B_\rho(\one_E,\one_H)
+ \ \ge\ \iint\Lambda_\rho(u,v)D_{E,H}(u,v)\dd\eta(u)\dd\eta(v),
+ \qquad \Lambda_\rho=\tfrac14\kappa^2 w_\rho .
+\]
+The proof of \lean{global_deficit} compares extended nonnegative
+integrals. To read the conclusion as a real inequality, use the
+nonnegativity of the bilinear gain from Theorem~1.1. The definition
+\lean{Lam} is strictly positive when both radii are positive and $\rho\ne0$.
+
+\topic{One angle across the whole base.}
+If the gain vanishes, then $D_{E,H}=0$ for almost every pair.
+Assume $V_E=\{u:0<m_u^E<1\}$ and $V_H$ each have positive measure.
+Fubini gives a typical $v_0\in V_H$ such that equality holds for almost
+every $u\in V_E$. Both moments must have maximal modulus and the
+same phase. Thus $e^{2i\theta}=\zeta^H_{v_0}/\tau^H_{v_0}$ fixes the
+axis for $E$. Fixing a typical $u$ then gives this axis for $H$.
+For the diagonal theorem, \lean{exists_common_phase} likewise selects
+a typical slice when $\eta(V_E)>0$. Substitution of $v=u$ into an
+almost-everywhere statement on the product would be unjustified.
+
+\topic{Returning to sets.}
+At the selected angle, the projected moments of almost every
+nontrivial slice attain the bound in Lemma~4.1. Full and empty slices
+already agree in measure with every rotation of their rearrangements.
+Thus \lean{ae_eq_rot_starSet_of_phase} gives
+\[
+ \ga(E\sd R_\theta E^\star)
+ =\int \sigma(A_u^E\sd D_{\theta,m_u^E})\dd\eta(u)=0 ,
+\]
+and the same formula holds for $H$ with this very angle.
+Conversely, rotating both sets through $\theta$ preserves the joint law
+of the Gaussian pair. Changing either set on a Gaussian null set leaves
+the pairing unchanged. The declarations \lean{bilinENN_rot} and
+\lean{bilinENN_congr_ae} give this direction of \lean{bilinear_equality}.
+For Theorem~1.2 it is \lean{noiseStab_eq_of_ae_eq_rot}.
+
+\topic{Degenerate case.}
+If almost every slice of one set is full or empty, the angular integral
+depends only on the other slice's mass. The proof in
+\lean{bilinear_trivial_slices} allows $|\rho|<1$, including zero, and
+requires no symmetry or Theorem~A.
+
+\clearpage
+\section{Planar maximizers}\label{sec:max}
+Fix $M\in(0,1)$ and $|\rho|<1$. Call a representative \emph{even} here
+if $x\in E$ exactly when $-x\in E$ for every $x$. The proof of
+\lean{even_maximum} starts with a maximizing sequence $E_j$ of even sets
+of mass $M$. The admissible class is nonempty by the radial selection
+argument in Step~3 applied to the entire plane. The objective is a
+probability, hence bounded. Write $S$ for its supremum and put
+$r=\sqrt{|\rho|}$.
+
+\topic{1. Write the objective as a square.}
+For even indicators \lean{noise_abs} allows replacement of $\rho$ by
+$|\rho|$. Composing two noise operators at $r$ and using symmetry of
+the Mehler kernel gives \lean{noise_square},
+\[
+ F_\rho(E)=\int (T_r\one_E)^2\dd\gamma_2 .
+\]
+This identity also covers $\rho=0$. Write $f_j=T_r\one_{E_j}$, so
+$0\le f_j\le1$.
+
+\topic{2. Take a limit after smoothing.}
+Each $E_j$ defines a functional of norm at most one on $L^1(\gamma_2)$
+by $\varphi\mapsto\int_{E_j}\varphi\dd\gamma_2$. Separability and weak-star
+compactness give a subsequence converging on every test function.
+Relabel the subsequence as $E_j$ and its smoothed indicators as $f_j$.
+For each fixed $x$, the density of the law of $rx+\sqrt{1-r^2}\,W$
+relative to $\gamma_2$ is such a test function. Thus the same subsequence
+of $f_j$ converges at every $x$ to an even measurable $g\in[0,1]$.
+This is the compactness argument in \lean{compact_noise}. Dominated
+convergence gives $S=\int g^2\dd\gamma_2$.
+
+\topic{3. Select an actual set of mass $M$.}
+Maximize $\int_U T_r g\dd\gamma_2$ among sets of mass $M$.
+The proof of \lean{maximize_linear} chooses $t$ with
+\[
+ \gamma_2\{T_rg>t\}\le M\le\gamma_2\{T_rg\ge t\}.
+\]
+Take the strict superlevel set and enough of the level set to fill
+the gap. In \lean{symmetric_slice} the radial cut $e^{-|x|^2/2}\le s$
+preserves evenness and has Gaussian measure $s$ for $s\in[0,1]$.
+Its intersection with the level set therefore has mass that is
+$1$-Lipschitz in $s$. Continuity gives the desired mass.
+
+\topic{4. Recover the maximum.}
+Put $f_U=T_r\one_U$. Duality in \lean{noise_dual} converts the maximizing
+property of $U$ into
+\[
+ \int g f_j\dd\gamma_2=\int_{E_j} T_r g\dd\gamma_2
+ \le\int_U T_r g\dd\gamma_2=\int g f_U\dd\gamma_2 .
+\]
+Dominated convergence and $2gf_U\le g^2+f_U^2$ now give
+\[
+ S=\lim_j\int g f_j\dd\gamma_2
+   \le\int g f_U\dd\gamma_2
+   \le\tfrac12\left(S+F_\rho(U)\right).
+\]
+It follows that $F_\rho(U)=S$. This completes the argument without A.
+
+\topic{5. Return to the classes in Theorem 1.3.}
+For $0<|\rho|<1$ use Theorem~1.1 to compare every centrally symmetric
+competitor with its exactly even rearrangement. Then $U^\star$ attains
+both maxima. By Theorem~1.2 every central maximizer is a rotation of
+its own unconditional rearrangement. Rotating the coordinate axes gives
+the two perpendicular lines of symmetry.
+
+\clearpage
+\section{Quantitative stability}\label{sec:local}
+\subsection*{Choosing the axis before estimating the distance}
+
+Assume Theorem~A and $0<|\rho|<1$. Let $E$ be half-turn symmetric
+and put $\zeta_u=\zeta(A_u)$,
+$\tau_u=\tau(m_u)$. For the two measures $\mu$ used below write
+$T=\int\tau_u\dd\mu$ and $Z=\int\zeta_u\dd\mu$.
+Choose $\theta$ so that $\re(e^{-2i\theta}Z)=|Z|$. When $Z=0$ take
+$\theta=0$. Set $b_u=\sigma(A_u\sd D_{\theta,m_u})$.
+
+Lemma~4.1 gives $T-|Z|\ge 2\int\tau_u b_u^2\dd\mu$. Moreover
+$b_u\le 2\min(m_u,1-m_u)\le\pi\tau_u$. Multiplication by $T+|Z|$
+therefore yields the two estimates in (5.2),
+\[
+ T^2-|Z|^2\ \ge\ 2T\int \tau_u b_u^2\dd\mu
+ \ \ge\ \frac{2}{\pi^2}
+       \left(\int b_u\dd\mu\right)\left(\int b_u^3\dd\mu\right).
+\]
+Only a comparison angle is needed. It need not minimize the distance.
+The link to the two-slice estimate on \where{sec:rigidity} is the identity
+\[
+ \iint D_{E,E}(u,v)\dd\mu(u)\dd\mu(v)
+ =\left(\int\tau_u\dd\mu\right)^2
+    -\left|\int\zeta_u\dd\mu\right|^2=T^2-|Z|^2.
+\]
+It follows from Fubini applied to each term. Lean implements the
+restricted and weighted choices of $\mu$ separately.
+
+\subsection*{Local estimates in every dimension}
+Let $U$ be measurable with $\eta(U)>0$ and contained in a compact
+set $K$ of base points with positive radii. By \lean{localAsymmetry_eq_iInf},
+the local distance satisfies
+\[
+ \A_U(E)=\inf_{\varphi\in\R}\int_U
+ \sigma(A_u\sd D_{\varphi,m_u})\dd\eta(u)\le\int_U b_u\dd\eta(u).
+\]
+Take $\mu=\eta|_U$ and $\lambda=\inf_{U\times U}\Lambda_\rho$.
+The minimum on $K\times K$ is positive and bounds $\lambda$ from below
+by \lean{lambdaU_pos}. Restricting the deficit integral to $U\times U$
+gives $\Delta_\rho(E)\ge\lambda(T^2-|Z|^2)$.
+
+\topic{Quadratic estimate in (5.3).}
+Suppose $\delta\le m_u\le 1-\delta$ almost everywhere in $U$, with
+$0<\delta\le1/2$. Then $\tau_u\ge\tau(\delta)$.
+Cauchy--Schwarz and the first estimate above yield
+\[
+ \Delta_\rho(E)\ge 2\lambda\,\tau(\delta)^2\A_U(E)^2 .
+\]
+This is \lean{localized_quadratic}.
+
+\topic{Quartic estimate in (5.3).}
+For arbitrary proportions and $\eta(U)>0$ use the second estimate and
+$\int_U b_u^3\dd\eta\ge\eta(U)^{-2}(\int_U b_u\dd\eta)^3$. The theorem
+\lean{localized_quartic} gives
+\[
+ \Delta_\rho(E)\ge
+ \frac{2\lambda}{\pi^2\eta(U)^2}\A_U(E)^4 .
+\]
+Neither estimate provides a positive lower bound for $\Lambda_\rho$
+on the whole base. In the plane the product structure of that weight
+allows a global argument, given on \where{sec:global}.
+
+\clearpage
+\subsection*{The global bound in the plane}\label{sec:global}
+\phantomsection
+\pdfbookmark[2]{The global bound in the plane}{bookmark-global}
+The variable $q=e^{-r^2/2}$ is uniform on $(0,1)$ under the radial
+Gaussian law. With $\nu=\rho^2/d_\rho$, $k_\rho=\rho^2/(4d_\rho^3)$
+and $B(q)=2q^\nu\log(1/q)$, equation~(5.4) becomes
+\[
+ \Lambda_\rho(q,q')=k_\rho B(q)B(q').
+\]
+The declarations \lean{radMeas_map_exp} and \lean{Lam_eq_bw} give the
+change of variables and factorisation. Choose the axis with
+$\dd\mu=B(q)\dd q$. Write $a=\A(E)$ and let $f(q)$ be the angular
+distance in measure to the chosen double arc. Then $0\le f\le1$,
+$a\le\int_0^1 f$ and (5.6) gives
+\[
+ \Delta_\rho(E)\ge\frac{2 k_\rho}{\pi^2}
+       \left(\int_0^1 B f\right)\left(\int_0^1 B f^3\right).
+\]
+
+\topic{Interpolation.}
+Set $g(q)=\min(q,1-q)$, $J_j=\int_0^1 g f^j$ and $L=1+4^{2/3}$.
+For $\ell>0$, H\"older's inequality on $\{g\le\ell\}$ and the bound
+$f\le gf/\ell$ on the complement give
+\[
+ \int_0^1 f\le J_3^{1/3}(4\sqrt\ell)^{2/3}+J_1/\ell .
+\]
+For $J_1J_3>0$ take $\ell=J_1/(J_1J_3)^{1/4}$. If either integral is
+zero, $f=0$ almost everywhere. Thus \lean{integral_le_interpolation}
+yields $\int_0^1 f\le L(J_1J_3)^{1/4}$.
+
+\topic{At and below the threshold.}
+If $|\rho|\le1/\sqrt2$ then $\nu\le1$ and
+$B(q)\ge2q(1-q)\ge g(q)$. The result \lean{quartic_lower_bound}
+gives precisely (5.8),
+\[
+ \Delta_\rho(E)\ge\frac{\rho^2}{2\pi^2d_\rho^3 L^4}\,a^4 .
+\]
+
+\topic{Above the threshold.}
+For $a>0$, put $s=\nu-1>0$ and $D=2(2^s+1/s)$. Restrict to
+$q\ge a/2$, retaining at least $a/2$ of the integral of $f$. Split
+$\log(e/a)=1-\log q+\log(q/a)$. On this region $a^s\le2^s q^s$ and
+$s\log(q/a)\le(q/a)^s$. Combining these inequalities with
+$(1-\log q)g(q)\le4q\log(1/q)$ gives
+\[
+ a^s\log(e/a)\,g(q)\le D B(q).
+\]
+Apply interpolation to the restricted function. Since $4+2s=2/d_\rho$,
+the proof gives the following instance of (5.9) in
+\lean{beyond_log_lower_bound},
+\[
+ \Delta_\rho(E)\ge
+ \frac{\rho^2}{32\pi^2 d_\rho^3 L^4D^2}\,
+ a^{2/d_\rho}\log^2(e/a).
+\]
+At $a=0$ the right side is defined to be zero. Otherwise
+$a\le1$ gives $\log(e/a)\ge1$, proving the power bound of Theorem~1.4(i).
+
+\clearpage
+\section{Sharpness at a prescribed mass}\label{sec:examples}
+
+Fix $0<|\rho|<1$ and $0<M<1$. To exclude a power $p>0$, it suffices to
+construct sets of mass $M$ with positive asymmetry for which an upper
+bound on $\Delta_\rho(E)/\A(E)^p$ tends to zero. This argument needs
+no lower bound for the deficit. Both constructions are independent
+of Theorem~A.
+
+\subsection*{Near the origin. Lemma 6.1}
+For small $\varepsilon>0$ take the following angular slices,
+\[
+ A_r=\begin{cases}
+ \{\alpha:\cos(4\alpha)>0\} & 0<r<\varepsilon,\\
+ \T & \varepsilon<r<b,\\
+ \varnothing & \text{otherwise}.
+ \end{cases}
+ \qquad
+ 1-e^{-b^2/2}=M+\tfrac12(1-e^{-\varepsilon^2/2}).
+\]
+The inner pattern has mass $1/2$ and is invariant under both coordinate
+reflections. A quarter-turn preserves it and interchanges
+$D_{\theta,1/2}$ with its complement up to endpoints. Its symmetric
+difference with any such double arc therefore has measure $1/2$.
+
+Only pairs of inner radii can change the stability. Half-turn symmetry
+cancels the linear term in the angular kernel. For small $|\kappa|$ the
+angular gain is at most $\kappa^2$, which is $O_\rho(\varepsilon^4)$
+here. The two radial integrations contribute another factor
+$O(\varepsilon^4)$. Thus \lean{exists_family_origin} in \lean{Origin.lean}
+gives
+\[
+ \A(E)=\tfrac12(1-e^{-\varepsilon^2/2})\ge\varepsilon^2/8,\qquad
+ \Delta_\rho(E)\le C_\rho\varepsilon^8 .
+\]
+The lower estimate on $\A(E)$ is \lean{exists_family_sharp}. The quotient is at most $8^p C_\rho\varepsilon^{8-2p}$.
+This proves \lean{origin_sharp} for $0<p<4$.
+
+The same sets exclude every smaller power in the unconditional class.
+Lean does not compute the positive limit in (6.2).
+
+\subsection*{The two annuli and the critical power}
+Write $P=2/d_\rho=2+2\nu$. In the uniform coordinate $q=e^{-r^2/2}$
+take $0<h<\min\{M,(1-M)/2\}$, $0<t\le1/4$ and $\beta=\pi t$. The
+set $G_h$ in \lean{Annuli.lean} has slices
+\[
+ A_q=\begin{cases}
+ D_{0,t} & h<q<2h,\\
+ D_{\beta,1-t} & 2h<q<3h,\\
+ \T & 1-M+h<q<1,\\
+ \varnothing & \text{otherwise}.
+ \end{cases}
+\]
+The three bands contribute $ht$, $h(1-t)$ and $M-h$ to the mass.
+Only pairs in distinct partial bands contribute to the deficit.
+For $0<p<P$ let $\delta=(P-p)/2$ and fix
+$\beta=\min\{\pi/4,\delta d_\rho/4\}$. The estimates on
+\where{sec:annuli} give $\A(G_h)\ge2th$ and
+$|\Delta_\rho(G_h)|\le C_\rho h^{P-\delta}$. The quotient tends
+to zero since $P-\delta-p=\delta>0$. This is \lean{annuli_sharp_all}.
+
+\topic{Theorem 1.4(ii).}
+Combining the two families excludes every power below $\max\{4,P\}$
+for central sets. Since $\A\le1$, a bound with $p\le0$ would imply
+one with exponent $1$ on sets of positive asymmetry. This reduction
+is \lean{raise_power}. Neither construction requires Theorem~A.
+
+\clearpage
+\subsection*{The logarithmic bound in Lemma 6.2}\label{sec:annuli}
+\phantomsection
+\pdfbookmark[2]{The logarithmic bound in Lemma 6.2}{bookmark-annuli}
+Now choose $L=\log(1/h)>4$, $t=1/L$ and $\beta=\pi t$.
+The shrinking angle preserves the precise logarithmic factor in (6.5).
+
+\topic{1. Distance to a common axis.}
+Up to endpoints, the complement of the large double arc is a small
+double arc rotated by a quarter-turn. Taking complements and translating
+the angular variable therefore turns the sum of the two distances
+at axis $\theta$ into
+\[
+ \sigma(D_{0,t}\sd D_{\theta,t})+
+ \sigma(D_{\beta,t}\sd D_{\theta,t})
+ \ \ge\ \sigma(D_{0,t}\sd D_{\beta,t})=2t.
+\]
+The two small arcs are disjoint up to endpoints. The proof of
+\lean{annuli_separation} uses the triangle inequality for symmetric
+difference. Equality holds for $\theta=0$. Each band has mass $h$,
+so $\A(G_h)=2th$.
+
+\topic{2. The angular integral.}
+After subtraction, only the small arc and the two omitted portions
+of the large arcs enter the estimate. The small arc has measure $t$
+and the two omitted portions have total measure at most $2t$.
+For angles in these pairs $|\cos(\alpha-\alpha')|\le2\pi t$.
+Thus \lean{annuli_gap} bounds the absolute angular difference by
+\[
+  2t^2\exp(2\pi t|\kappa|).
+\]
+Here $|\kappa|\le2L/d_\rho$. For a fixed angle as on
+\where{sec:examples}, the exponential costs at most $h^{-\delta}$.
+With the present choice it is bounded by $e^{4\pi/d_\rho}$.
+
+\topic{3. Integration and (6.5).}
+The radial weight is at most $(3h)^{2\nu}/d_\rho$. The two ordered
+cross terms occupy area $2h^2$. The theorem
+\lean{exists_family_log_annuli} gives, with $C_\rho$ independent of $M$,
+\[
+ \A(G_h)=\frac{2h}{L},\qquad
+ |\Delta_\rho(G_h)|\le C_\rho\frac{h^P}{L^2}.
+\]
+For each $|\rho|<1$ the proof chooses
+$C_\rho=4\cdot 3^{2\nu} e^{4\pi/d_\rho}/d_\rho$ before the mass is
+fixed. Only the cutoff $h_0=\min\{M,(1-M)/2,e^{-4}\}$ depends on $M$.
+Finite perimeter is outside the formal statement.
+
+\topic{4. Which logarithmic exponents are possible?}
+Suppose $\Delta_\rho\ge c\A^P\log^b(e/\A)$ and $b>2\nu$.
+Since $h/L\le\A(G_h)\le h$, cancellation of $h^P$ gives
+$cL^{b+2-P}\le C_\rho$. The exponent is positive. Letting $h$ decrease
+to zero gives the contradiction in \lean{log_power_necessary}.
+
+Above the threshold, Proposition~5.1 supplies $b=2$ under Theorem~A.
+The theorem \lean{log_power_sup_bounds} places the supremum of the
+globally admissible exponents in $[2,2\nu]$. These bounds leave
+the exact value undetermined.
+
+\topic{A consequence for the quartic threshold.}
+If $|\rho|>1/\sqrt2$ then $4<P$, so Theorem~1.4(ii) excludes a
+quartic bound even for a single prescribed mass. This direction,
+\lean{quartic_necessary}, is independent of Theorem~A. In the other
+direction (5.8) gives one constant for all masses under Theorem~A.
+Lean records the equivalences at fixed mass and uniformly in
+\lean{quartic_threshold_at_mass} and \lean{quartic_threshold}.
+For necessity in the uniform statement it suffices to take $M=1/2$.
+
+\topic{A further bound for unconditional sets.}
+A separate example uses half-mass double arcs with perpendicular
+axes on two radial bands. Combining it with the example near the
+origin, \lean{unconditional_sharp} rules out
+$0<p<\max\{4,2+1/d_\rho\}$ at each prescribed mass, without Theorem~A.
+For $|\rho|>1/\sqrt2$ this excludes the quartic power even in the
+unconditional class. The exact optimal power for that class remains
+undetermined by these estimates.
+
+\clearpage
+\section{Noise sensitivity and Gaussian perimeter}\label{sec:energy}
+
+\subsection*{The first step of Corollary 7.1}
+Let $P_t=T_{e^{-t}}$ for $t>0$. Noise sensitivity is the probability
+that $X$ belongs to $E$ and $Z$ does not, for $\rho=e^{-t}$. The two
+marginals are equal, so this is half the probability that the indicators
+differ. The result \lean{noiseSensitivity_identities} gives
+\[
+ \begin{aligned}
+ \mathrm{NS}_t(E)&=\ga(E)-F_{e^{-t}}(E)\\
+ &=\int_E P_t\one_{E^c}\dd\ga
+ =\tfrac12\int |P_t\one_E-\one_E|\dd\ga .
+ \end{aligned}
+\]
+For half-turn symmetric sets, mass preservation and Theorem~1.1 yield
+$\mathrm{NS}_t(E^\star)\le\mathrm{NS}_t(E)$ in
+\lean{noiseSensitivity_starSet_le}. This step uses Theorem~A.
+
+\subsection*{Localization by a weight on the base}
+Let $\pi_B(x,y)=(|x|,y)$ and let $\psi$ be a real function on the base.
+For $s>0$ the set $\{(\psi\circ\pi_B)\one_E>s\}$ is
+$E\cap\pi_B^{-1}\{\psi>s\}$. Intersecting with a union of whole circles
+commutes with rearrangement. Thus \lean{starSet_inter_baseProjection}
+and \lean{starSet_superlevel_base_mul_charFn} give
+\[
+ \{(\psi\circ\pi_B)\one_E>s\}^\star
+   =\{(\psi\circ\pi_B)\one_{E^\star}>s\}.
+\]
+The superlevel sets inherit half-turn symmetry. The proof is
+\lean{antipodalSymm_superlevel_base_mul_charFn}.
+
+For measurable $E$, \lean{map_baseProjection_restrict_starSet} proves
+equality of the projections of the restricted Gaussian measures.
+In particular, for measurable integrable base weights $w$,
+\[
+ \int_{E^\star} w(\pi_B)\dd\ga=\int_E w(\pi_B)\dd\ga .
+\]
+This is \lean{setIntegral_base_starSet}. The extended integral version
+\lean{setLIntegral_base_starSet} allows nonnegative weights with
+infinite integral. All these identities are independent of Theorem~A.
+
+\topic{Scope of the perimeter argument.}
+The identity above concerns Gaussian volume. The conclusion of
+Corollary~7.1 concerns the variation measure of the indicator.
+The small-time perimeter formula, coarea and the product rule needed
+to pass from one to the other are outside the formalisation.
+The library also omits the counterexample in Proposition~7.2 and the
+spherical examples in \S7.2.
+
+\subsection*{A related result for fractional energy}
+For $0<s<1$, the library defines
+\[
+  \mathcal E_s(f)=\frac{s}{\Gamma(1-s)}\int_0^\infty
+  \frac{\|f\|_{L^2(\ga)}^2-\B_{e^{-t}}(f,f)}{t^{1+s}}\dd t .
+\]
+Under Theorem~A, \lean{fractionalEnergy_starFn_le} gives
+$\mathcal E_s(f^\star)\le\mathcal E_s(f)$ for the functions in
+Theorem~1.1. For a half-turn symmetric set $E$ with
+$\mathcal E_s(\one_E)<\infty$, \lean{fractionalEnergy_rigidity}
+characterises equality by a single rotation, as in Theorem~1.2.
+
+\clearpage
+\section{Conventions and scope}\label{sec:conventions}
+
+\subsection*{Reading the definitions}
+\topic{Representatives.}
+The declarations use Borel measurable functions and sets. A function
+is nonnegative at every point of the chosen representative. In the
+plane, \lean{Unconditional} tests membership at $x,\bar x,-\bar x$
+for every complex number $x$. The predicate \lean{AntipodalSymm} is an
+almost-everywhere condition. Equality up to rotation means that the
+symmetric difference with the rotated set is Gaussian null.
+
+\topic{Periodicity.}
+The angular type is $\R$. The predicate \lean{IsSlice} requires
+measurability, nonnegativity, integrability over $(0,2\pi]$, exact
+$2\pi$-periodicity and $\pi$-periodicity almost everywhere. In the
+definition of \lean{angMeas} the period has total mass one.
+The quantities \lean{sliceLength} and \lean{angDist} are lengths, so a
+full period there has measure $2\pi$. The use of strict inequalities
+for arc endpoints has no effect on the integrals. The set
+\lean{starSet} excludes radius zero.
+
+\topic{Infinite values.}
+The real-valued rearrangements use \lean{ENNReal.toReal}. An infinite
+measure of levels gives the value zero under this convention. For an
+integrable slice the measure of levels is finite away from the central
+axis of the rearrangement, which is enough for the almost-everywhere
+claims. The proof of \lean{volume_starAng_gt} accounts for the exceptional
+angles. The time integral defining fractional energy can take the
+value $+\infty$.
+
+\subsection*{Distribution and independence}
+\lean{stdGauss_starSet} proves $\ga(E^\star)=\ga(E)$ for every measurable
+set. The function statements in \lean{Distribution.lean} assume the
+nonnegativity, half-turn symmetry and $L^2$ membership of Theorem~1.1.
+Under these hypotheses, \lean{superlevel_measure_starFn} gives
+\[
+ \ga\{f^\star>t\}=\ga\{f>t\}\qquad(t\in\R).
+\]
+The declarations \lean{starFn_identDistrib} and \lean{eLpNorm_starFn}
+then give equality of distributions and all extended $L^p$ norms,
+including the essential supremum. These results do not use Theorem~A.
+
+At $\rho=0$, \lean{bilin_zero} gives the product of the two means.
+Hence \lean{bilin_zero_starFn} gives equality for every pair covered by
+the function hypotheses. This explains the exclusion of zero correlation
+in the rigidity theorem.
+
+\subsection*{Selected references for Theorem A}
+{\small
+A.~Baernstein II and B.~A.~Taylor,
+\emph{Spherical rearrangements, subharmonic functions, and $*$-functions
+in $n$-space}, Duke Math.\ J. \textbf{43} (1976), 245--268.
+
+R.~Friedberg and J.~M.~Luttinger,
+\emph{Rearrangement inequality for periodic functions},
+Arch.\ Rational Mech.\ Anal. \textbf{61} (1976), 35--44.
+
+X.~Cabr\'e, G.~Csat\'o and A.~Mas,
+\emph{Periodic solutions to integro-differential equations: variational
+formulation, symmetry, and regularity}, Comm.\ Partial Differential
+Equations \textbf{50} (2025), 162--210.
+See \href{https://arxiv.org/pdf/2404.06462\#page=21}{Theorem~4.1 of the preprint}
+and the hypothesis comparison on \where{sec:premise}.\par}
+
+\clearpage
+\section{Where to find a result in the Lean package}\label{sec:files}
+
+\topic{The statements.}
+Open \lean{NoiseStability/Statements.lean} for the definitions of
+the rearrangement, the deficit and the asymmetry. The same file
+defines \lean{CircleRiesz}, the eight propositions on \where{sec:main}
+and their combination \lean{MainGoal}. The short proof
+\lean{main_goal} in \lean{NoiseStability/Main.lean} shows which
+theorem supplies each part.
+
+\topic{Choosing an import.}
+Use \texttt{import NoiseStability.Main} for the four principal theorems.
+Use \texttt{import NoiseStability} for the full library, including the
+local estimates, logarithmic exponents, equality for two sets and
+the results on noise sensitivity and fractional energy.
+
+\subsection*{Finding the proof of a statement}
+All paths in the table are relative to \lean{NoiseStability/}.
+The file names omit the extension \lean{.lean}.
+
+\begingroup\small
+\begin{tabular}{@{}L{.41\linewidth}@{\hspace{.04\linewidth}}L{.55\linewidth}@{}}
+\toprule
+Mathematical question & Files to consult\\ \midrule
+How do slices and the Gaussian coupling enter the proof? &
+\entry{Angular/} for double arcs, moments and kernels.
+\entry{Gauss/} for polar coordinates, the coupling and rearrangement.\\\addlinespace[8pt]
+Where are comparison and rigidity proved? &
+\entry{Theorem11} for the comparison and \entry{Theorem12} for the
+deficit and equality. \entry{BilinearEquality} and \entry{TrivialSlices}
+treat pairs of sets.\\\addlinespace[8pt]
+What is preserved by rearrangement or a change of sign? &
+\entry{Distribution} for laws and norms.
+\entry{CentralSign} for (1.7).\\\addlinespace[8pt]
+How does the planar maximizer attain the prescribed mass? &
+\entry{Maximizers} combines \entry{Compact}, \entry{Semigroup},
+\entry{Slicing} and \entry{BathtubPlanar}.\\\addlinespace[8pt]
+Which estimates control the deficit? &
+\entry{LocalStability} for (5.3).
+\entry{PlanarLower} for (5.8) and Proposition~5.1.
+\entry{Theorem14} combines the lower bound and sharpness.\\\addlinespace[8pt]
+Why do smaller powers fail? &
+\entry{Origin} and \entry{Annuli} give the two examples.
+\entry{Perpendicular} and \entry{Unconditional} give the additional
+obstruction for unconditional sets.\\\addlinespace[8pt]
+Which logarithmic exponents are possible? &
+\entry{ArcSeparation} and \entry{AnnuliAngular} supply the angular
+estimates in \entry{Annuli}. The exponent bounds are in
+\entry{LogPowers}.\\\addlinespace[8pt]
+Which parts of the perimeter argument are included? &
+\entry{Energy} for noise sensitivity and fractional energy.
+\entry{BaseWeights} for weighted indicators and integrals.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\topic{Following a proof across files.}
+The file \lean{blueprint.md} links each result to the declarations
+used in its proof. For example, \lean{log_power_sup_bounds} places the
+supremum of admissible logarithmic exponents in $[2,2\nu]$ when
+$1/\sqrt2<|\rho|<1$. Its two bounds have different hypotheses.
+\begin{itemize}
+\item The upper bound follows from \lean{log_power_necessary} and the
+sets constructed in \lean{exists_family_log_annuli}, independently
+of Theorem~A.
+\item The lower bound uses \lean{beyond_log_lower_bound}, which takes
+Theorem~A as a hypothesis.
+\end{itemize}
+
+\clearpage
+\section{How to inspect the statements and check the proofs}\label{sec:checks}
+
+\subsection*{Reading the combined theorem}
+In \lean{Statements.lean}, the parentheses in \lean{MainGoal}
+determine exactly which results require Theorem~A. In abbreviated
+mathematical notation the proposition reads
+\[
+ \begin{aligned}
+ &(A\Rightarrow
+   \text{1.1 functions}\ \land\ \text{1.1 sets}\ \land\ \text{1.2}
+   \ \land\ \text{1.3}\ \land\ \text{1.4(i)}\ \land\ \text{quartic threshold})\\
+ &\qquad{}\land\ \text{1.4(ii) central}\ \land\ \text{1.4(ii) unconditional}.
+ \end{aligned}
+\]
+The first component takes a proof of \lean{CircleRiesz} as an argument.
+The second contains the two sharpness results. In Lean,
+\lean{main_goal.2.1} selects the first of these, the exclusion of
+smaller powers for centrally symmetric sets at each prescribed mass.
+
+\subsection*{Building the library}
+Extract \lean{NoiseStability.zip} into a local directory. From
+\lean{NoiseStability/}, the folder containing \lean{lakefile.toml},
+run the following commands with \lean{elan} installed.
+{\small
+\begin{verbatim}
+lake exe cache get
+lake build
+lake env lean Checks.lean
+\end{verbatim}
+}
+The project pins Lean and Mathlib to \lean{v4.37.0-rc1}.
+The first command downloads the Mathlib cache. The build checks
+the 44 library modules. The separate file \lean{Checks.lean} tests
+the principal statements and selected formulas. In particular, it checks
+the infimum in (5.3) and that the constant in (6.5) is independent of
+the mass.
+
+\subsection*{Inspecting a statement in Lean}
+The following example checks that the first sharpness result has
+the expected type. It also displays the exact quantifiers and
+hypotheses of that statement.
+{\small
+\begin{verbatim}
+lake env lean --stdin <<LEAN
+import NoiseStability
+open NoiseStability
+#print MainGoal
+#print CircleRiesz
+#print Theorem_1_4_sharp
+example : Theorem_1_4_sharp := main_goal.2.1
+#print axioms main_goal
+LEAN
+\end{verbatim}
+}
+The axiom query reports \lean{propext}, \lean{Classical.choice} and
+\lean{Quot.sound}. Theorem~A appears in the type of \lean{MainGoal}
+as a hypothesis, so it does not appear in the axiom list.
+
+\topic{What verification establishes.}
+Lean checks proofs of the formal statements. To assess correspondence
+with the paper, compare the definitions and quantifiers with the
+tables on \where{sec:main} and \where{sec:coverage}. Both commands below replay proofs in Lean's own kernel.
+The second includes all imports. See \lean{verification.md} for
+the scope of the checks.
+{\small
+\begin{verbatim}
+lake env leanchecker -v NoiseStability
+lake env leanchecker -v --fresh NoiseStability
+\end{verbatim}
+}
+
+\clearpage
+\section{AI contributions to the Lean formalisation}\label{sec:credits}
+
+The Codex coordinator and its proof and review agents used
+\textbf{GPT-6.3 Astra}. Their work builds on Lean proofs written by
+\textbf{GPT-6.2 Sol}.
+
+\subsection*{Who wrote which proofs?}
+\begingroup\small
+\begin{tabular}{@{}L{.25\linewidth}@{\hspace{.035\linewidth}}L{.715\linewidth}@{}}
+\toprule
+Model & Contribution to the library\\ \midrule
+\textbf{GPT-6.2 Sol} &
+Wrote the proofs used for the angular and Gaussian lemmas,
+the comparison and rigidity theorems (1.1 and 1.2), the quartic
+estimate and the example near the origin.\\\addlinespace[8pt]
+\textbf{GPT-6.3 Astra} &
+Adapted the definitions and theorem statements to the paper.
+Proved the planar maximisation theorem (1.3), the local estimates,
+the large-correlation bound, the estimates for adjacent annuli and
+the bounds on logarithmic exponents. Assembled the eight principal
+statements in \entry{main_goal}.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+
+\medskip
+For the proofs contributed by Sol, \textbf{Claude Fable~5.2} formulated
+the statements, divided the proofs into lemmas and checked the files
+against their statements. \textbf{GPT-6.2 Astra} compared the proof plan
+with the paper. \textbf{Gemini~4 Carbon} translated the Lean statements
+back into mathematical language without seeing the paper and looked
+for a counterexample to the formal hypothesis \lean{CircleRiesz}.
+
+
+
+\end{document}

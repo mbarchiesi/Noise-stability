@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Compare the sources with the recorded digests
+        run: sha256sum -c SHA256SUMS
+
+      - name: Scan the sources for sorry, axioms and other escape hatches
+        # No match is expected.
+        run: |
+          matches=$(grep -rnE '\b(sorry|admit|native_decide|unsafe|implemented_by|opaque)\b|^\s*axiom\b|@\[extern|set_option' \
+            Checks.lean NoiseStability.lean NoiseStability --include='*.lean' || true)
+          printf '%s\n' "$matches"
+          if [ -n "$matches" ]; then
+            echo "::error::expected no match in the Lean sources"
+            exit 1
+          fi
+
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: lean
+          build: true
+
+      - name: Check the statements and print the axioms
+        run: lake env lean Checks.lean
+
+      - name: Check the axioms behind main_goal
+        run: |
+          cat > "$RUNNER_TEMP/Axioms.lean" <<'LEAN'
+          import NoiseStability.Main
+          #print axioms NoiseStability.main_goal
+          LEAN
+          out=$(lake env lean "$RUNNER_TEMP/Axioms.lean")
+          printf '%s\n' "$out"
+          found=$(printf '%s\n' "$out" | sed -n "s/^'NoiseStability.main_goal' depends on axioms: \[\(.*\)\]$/\1/p" \
+            | tr -d ' ' | tr ',' '\n' | LC_ALL=C sort | tr '\n' ' ')
+          if [ "$found" != "Classical.choice Quot.sound propext " ]; then
+            echo "::error::unexpected axioms: $found"
+            exit 1
+          fi
